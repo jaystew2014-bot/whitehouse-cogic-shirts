@@ -68,6 +68,8 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sizes + .sizes{margin-top:10px}
 .sz small.age{font-weight:700;font-size:12px;margin-bottom:2px}
+.sz:disabled{opacity:.35;cursor:not-allowed}
+.sznote{margin:-2px 0 10px;font-size:14px;color:var(--maroon);font-weight:700}
 .sz{min-height:52px;padding:4px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:700;line-height:1.1}
 .sz small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
 .buy{display:flex;gap:10px;margin-top:22px}
@@ -236,6 +238,7 @@ const each = (g, s) => gar(g).price + up(s);
 const key = (d, c, g) => d + '_' + c + '_' + g;
 const src = (k, w) => IMG[k] ? IMG[k].replace(/=w\d+$/, '') + '=w' + w : '';
 const isYouth = s => /^Y./.test(s);
+const youthFits = c => !CFG.youthColors || CFG.youthColors.includes(c);
 const sizeName = s => isYouth(s) ? 'Youth ' + s.slice(1) : 'Adult ' + s;
 const SIZES_ATTR = '(min-width:1180px) 550px, 48vw';
 let ACTIVE;
@@ -276,7 +279,7 @@ function restore() {
     const d = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!d || Date.now() - d.t > 30 * 864e5) return '';
     (d.bag || []).forEach(b => {
-      if (CFG.designs.some(x => x.id === b.design) && gar(b.garment) && CFG.colors.some(x => x.id === b.color) && CFG.sizes.includes(b.size))
+      if (CFG.designs.some(x => x.id === b.design) && gar(b.garment) && CFG.colors.some(x => x.id === b.color) && CFG.sizes.includes(b.size) && (!isYouth(b.size) || youthFits(b.color)))
         bag.push({ design: b.design, garment: b.garment, color: b.color, size: b.size, qty: Math.max(1, Math.min(25, parseInt(b.qty, 10) || 1)) });
     });
     ['name', 'phone', 'email', 'notes'].forEach(k => { if (d[k]) $(k).value = d[k]; });
@@ -300,13 +303,15 @@ function renderOpts(id) {
   const box = $('opt-' + id);
   const had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
   const big = s => up(s);
+  const youthOk = youthFits(p.color);
+  const youthNames = (CFG.youthColors || []).map(c => (CFG.colors.find(x => x.id === c) || {}).name).filter(Boolean).join(' and ');
   box.innerHTML = `
     <div class="lab">Style</div>
     <div class="styles${CFG.garments.length === 3 ? ' three' : ''}" style="--n:${CFG.garments.length === 3 ? 3 : 2}">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
     <div class="lab">Color <span>${esc(col.name)}</span></div>
     <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"></button>`).join('')}</div>
     <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + big(p.size) : '') : 'Tap one'}</span></div>
-    ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + big(s) + '</small>' : ''}</button>`).join('')}</div>`).join('')}
+    ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" ${isYouth(s) && !youthOk ? 'disabled' : ''} onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + big(s) + '</small>' : ''}</button>`).join('')}</div>${g[0] === 'Youth' && !youthOk ? `<p class="sznote">Youth sizes come in ${esc(youthNames)} only.</p>` : ''}`).join('')}
     <div class="buy">
       <div class="qty"><button type="button" data-f="q-" aria-label="One fewer" onclick="setQty('${id}',-1)">−</button><output aria-label="Quantity">${p.qty}</output><button type="button" data-f="q+" aria-label="One more" onclick="setQty('${id}',1)">+</button></div>
       <button type="button" class="add" data-f="add" ${p.size ? '' : 'disabled'} onclick="addToBag('${id}')">${p.size ? `<span>Add to order</span><span>${money(each(p.garment, p.size) * p.qty)}</span>` : '<span>Choose a size</span>'}</button>
@@ -326,7 +331,7 @@ function setActive(id) {
   ACTIVE = id;
   CFG.designs.forEach(d => { $('card-' + d.id).setAttribute('aria-pressed', d.id === id); $('opts-' + d.id).classList.toggle('off', d.id !== id); });
 }
-function setOpt(id, field, val) { pick[id][field] = val; renderOpts(id); if (field !== 'size') preload(id); }
+function setOpt(id, field, val) { pick[id][field] = val; if (field === 'color' && pick[id].size && isYouth(pick[id].size) && !youthFits(val)) pick[id].size = null; renderOpts(id); if (field !== 'size') preload(id); }
 function setQty(id, n) { pick[id].qty = Math.max(1, Math.min(25, pick[id].qty + n)); renderOpts(id); }
 
 function addToBag(id) {
