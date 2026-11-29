@@ -44,7 +44,7 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .card img{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--bg);transition:opacity .18s}
 .card img.swap{opacity:.3}
 .card .nm{display:block;font:400 22px/1.1 var(--display);padding:10px 12px 0}
-.card .tag{display:block;padding:3px 12px 12px;color:var(--soft);font-style:italic;font-size:14px;line-height:1.3}
+.card .tag{display:block;padding:3px 12px 12px;color:var(--soft);font-style:italic;font-size:15px;line-height:1.3}
 .card{position:relative}
 .card[aria-pressed=true]{border-color:var(--maroon);box-shadow:0 0 0 3px var(--maroon)}
 .card[aria-pressed=true]::after{content:'\2713\00a0 Selected';position:absolute;top:10px;left:10px;padding:7px 11px;border-radius:99px;background:var(--maroon);color:#fff;font:700 13px/1 var(--body)}
@@ -53,7 +53,7 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .opts{grid-column:1/-1}
 .opts.off{display:none}
 .for{margin:10px 0 0;font-size:18px}
-.lab{font-weight:700;font-size:15px;margin:18px 0 8px}
+.lab{font-weight:700;font-size:17px;margin:20px 0 8px}
 .lab span{font-weight:400;color:var(--soft);margin-left:6px}
 .styles{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
 .styles.three .chip{padding:8px 10px}
@@ -62,17 +62,19 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .chip span{color:var(--soft);font-size:15px}
 .chip[aria-pressed=true],.sz[aria-pressed=true]{background:var(--choc);border-color:var(--choc);color:var(--bg)}
 .chip[aria-pressed=true] span,.sz[aria-pressed=true] small{color:inherit;opacity:.85}
-.swatches{display:flex;gap:14px;padding:4px 2px}
-.sw{width:48px;height:48px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(58,28,16,.28)}
-.sw[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(58,28,16,.28),0 0 0 3px var(--bg),0 0 0 6px var(--choc)}
+.swatches{display:flex;gap:6px;padding:6px 0 2px;max-width:420px}
+.sw{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;border:0;padding:4px 0;background:none;color:var(--ink);font:inherit;font-size:15px}
+.sw i{display:block;width:48px;height:48px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(58,28,16,.28)}
+.sw[aria-pressed=true] i{box-shadow:inset 0 0 0 1px rgba(58,28,16,.28),0 0 0 3px var(--bg),0 0 0 6px var(--choc)}
+.sw[aria-pressed=true]{font-weight:700}
 .sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sizes + .sizes{margin-top:10px}
-.sz small.age{font-weight:700;font-size:12px;margin-bottom:2px}
+.sz small.age{font-weight:700;font-size:14px;margin-bottom:2px}
 .sz:disabled{opacity:.35;cursor:not-allowed}
-.sznote{margin:-2px 0 10px;font-size:14px;color:var(--maroon);font-weight:700}
+.sznote{margin:-2px 0 10px;font-size:15px;color:var(--maroon);font-weight:700}
 .sznote.ok{color:var(--soft);font-weight:400}
 .sz{min-height:52px;padding:4px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:700;line-height:1.1}
-.sz small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.sz small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .buy{display:flex;gap:10px;margin-top:22px}
 .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
 .qty button{width:46px;height:52px;border:0;border-radius:12px;background:none;font-size:22px;line-height:1}
@@ -109,6 +111,7 @@ textarea{resize:vertical}
 .pay.on p{display:block}
 .err{color:var(--maroon);font-weight:700;margin-top:14px}
 .err:empty{display:none}
+.addleft{display:block;width:100%;margin-top:10px;min-height:52px;border:0;border-radius:12px;background:var(--maroon);color:#fff;font:inherit;font-weight:700}
 .place{width:100%;min-height:58px;margin-top:16px;border:0;border-radius:12px;background:var(--maroon);color:#fff;font-weight:700;font-size:18px}
 .place:hover{background:var(--maroon-d)}
 .place:disabled{opacity:.6;cursor:wait}
@@ -310,7 +313,7 @@ function renderOpts(id) {
     <div class="lab">Style</div>
     <div class="styles${CFG.garments.length === 3 ? ' three' : ''}" style="--n:${CFG.garments.length === 3 ? 3 : 2}">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
     <div class="lab">Color <span>${esc(col.name)}</span></div>
-    <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"></button>`).join('')}</div>
+    <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"><i></i>${esc(c.name)}</button>`).join('')}</div>
     <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + big(p.size) : '') : 'Tap one'}</span></div>
     ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" ${isYouth(s) && !youthOk ? 'disabled' : ''} onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + big(s) + '</small>' : ''}</button>`).join('')}</div>${g[0] === 'Youth' ? (youthOk ? `<p class="sznote ok">Youth sizes come in ${esc(youthNames)}. Same price as adult.</p>` : `<p class="sznote">Youth sizes come in ${esc(youthNames)} only. Pick ${esc(youthNames.replace(' and ', ' or '))} for a youth size.</p>`) : ''}`).join('')}
     <div class="buy">
@@ -340,7 +343,7 @@ function addToBag(id) {
   const same = bag.find(b => b.design === id && b.garment === p.garment && b.color === p.color && b.size === p.size);
   if (same) same.qty = Math.min(25, same.qty + p.qty);
   else bag.push({ design: id, garment: p.garment, color: p.color, size: p.size, qty: p.qty });
-  p.qty = 1; renderOpts(id); drawBag(); $('err').textContent = '';
+  p.qty = 1; p.size = null; renderOpts(id); drawBag(); $('err').textContent = '';
   const t = $('toast'); t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1500);
 }
 function removeItem(i) { bag.splice(i, 1); drawBag(); }
@@ -373,6 +376,8 @@ function pickPay(i) { document.querySelectorAll('.pay').forEach((e, j) => e.clas
 function submitOrder() {
   const pay = document.querySelector('input[name=pay]:checked');
   const o = { name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), notes: $('notes').value.trim(), payment: pay ? pay.value : '', items: bag };
+  const left = CFG.designs.find(d => pick[d.id] && pick[d.id].size);
+  if (left) { const p = pick[left.id], err0 = $('err'); err0.innerHTML = `You picked a ${esc(left.name)} ${esc(gar(p.garment).name)}, ${esc(sizeName(p.size))}, but did not add it. <button type="button" class="addleft" onclick="addToBag('${left.id}')">Add it to my order</button>`; err0.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const miss = !bag.length ? 'Add at least one shirt to your order first.' : !o.name ? 'Enter your name.' : !o.phone ? 'Enter your phone number.' : !o.payment ? 'Choose how you will pay.' : '';
   const err = $('err'), b = $('submit');
   if (miss) { err.textContent = miss; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
