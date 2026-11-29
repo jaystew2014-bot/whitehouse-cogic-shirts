@@ -67,6 +67,7 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .sw i{display:block;width:48px;height:48px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(58,28,16,.28)}
 .sw[aria-pressed=true] i{box-shadow:inset 0 0 0 1px rgba(58,28,16,.28),0 0 0 3px var(--bg),0 0 0 6px var(--choc)}
 .sw[aria-pressed=true]{font-weight:700}
+.sw small{display:block;margin-top:-5px;font-size:13px;line-height:1.2;font-weight:400;color:var(--soft);text-align:center}
 .sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sizes + .sizes{margin-top:10px}
 .sz small.age{font-weight:700;font-size:14px;margin-bottom:2px}
@@ -313,7 +314,7 @@ function renderOpts(id) {
     <div class="lab">Style</div>
     <div class="styles${CFG.garments.length === 3 ? ' three' : ''}" style="--n:${CFG.garments.length === 3 ? 3 : 2}">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
     <div class="lab">Color <span>${esc(col.name)}</span></div>
-    <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"><i></i>${esc(c.name)}</button>`).join('')}</div>
+    <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"><i></i>${esc(c.name)}<small>${youthFits(c.id) ? 'Adult &amp;<br>youth' : 'Adult<br>only'}</small></button>`).join('')}</div>
     <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + big(p.size) : '') : 'Tap one'}</span></div>
     ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" ${isYouth(s) && !youthOk ? 'disabled' : ''} onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + big(s) + '</small>' : ''}</button>`).join('')}</div>${g[0] === 'Youth' ? (youthOk ? `<p class="sznote ok">Youth sizes come in ${esc(youthNames)}. Same price as adult.</p>` : `<p class="sznote">Youth sizes come in ${esc(youthNames)} only. Pick ${esc(youthNames.replace(' and ', ' or '))} for a youth size.</p>`) : ''}`).join('')}
     <div class="buy">
