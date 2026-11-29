@@ -55,7 +55,8 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .for{margin:10px 0 0;font-size:18px}
 .lab{font-weight:700;font-size:15px;margin:18px 0 8px}
 .lab span{font-weight:400;color:var(--soft);margin-left:6px}
-.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.styles{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+.styles.three .chip{padding:8px 10px}
 .chip{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:60px;padding:8px 14px;line-height:1.25;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);text-align:left}
 .chip b{font-weight:700}
 .chip span{color:var(--soft);font-size:15px}
@@ -300,7 +301,7 @@ function renderOpts(id) {
   const big = s => CFG.bigSizes.includes(s) && CFG.bigUpcharge;
   box.innerHTML = `
     <div class="lab">Style</div>
-    <div class="styles">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
+    <div class="styles${CFG.garments.length === 3 ? ' three' : ''}" style="--n:${CFG.garments.length === 3 ? 3 : 2}">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
     <div class="lab">Color <span>${esc(col.name)}</span></div>
     <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"></button>`).join('')}</div>
     <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + CFG.bigUpcharge : '') : 'Tap one'}</span></div>
