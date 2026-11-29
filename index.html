@@ -100,6 +100,13 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .more{width:100%;min-height:50px;margin-top:14px;border:1.5px solid var(--choc);border-radius:12px;background:none;font-weight:700}
 .empty{margin:0;padding:16px 0 4px;color:var(--soft)}
 .total{display:flex;justify-content:space-between;align-items:baseline;font:400 26px/1 var(--display);padding-top:18px}
+.gift{padding-top:2px}
+.gift .lab{margin-top:14px}
+.giftwhy{margin:-2px 0 10px;color:var(--soft);font-size:15px}
+.gifts{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px}
+.gifts button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 4px}
+.gifts button[aria-pressed=true]{border-color:var(--maroon);background:var(--maroon);color:#fff}
+.giftline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700}
 label.f{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
 label.f span{font-weight:400;color:var(--soft)}
 input[type=text],input[type=tel],input[type=email],textarea{display:block;width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
@@ -194,6 +201,17 @@ footer{color:var(--soft);font-size:15px;padding:30px 0 26px}
       <h2 id="orderSec">2. Your order</h2>
       <div class="panel">
         <div id="bagList"></div>
+        <div class="gift" id="giftBox" hidden>
+          <div class="lab">Add a gift for the media team? <span>Optional</span></div>
+          <p class="giftwhy">Every gift helps buy iPads and equipment for the media team.</p>
+          <div class="gifts" id="gifts">
+            <button type="button" data-g="0" onclick="setGift('0')">No thanks</button>
+            <button type="button" data-g="5" onclick="setGift('5')">$5</button>
+            <button type="button" data-g="10" onclick="setGift('10')">$10</button>
+            <button type="button" data-g="other" onclick="setGift('other')">Other</button>
+          </div>
+          <div id="giftOther" hidden><label class="f" for="giftAmt">Gift amount</label><input id="giftAmt" type="text" inputmode="numeric" placeholder="$" oninput="giftTyped()"></div>
+        </div>
         <div class="total"><span>Total</span><span id="bagTotal">$0</span></div>
         <p class="saved" id="saved" hidden>Saved on this device. You can close this page and finish later.</p>
         <button type="button" class="more" id="more" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Add or change shirts</button>
@@ -269,13 +287,26 @@ function init() {
   document.querySelector('.side').addEventListener('input', save);
 }
 
+/* Optional gift for the media team */
+let gift = 0, giftMode = '';
+function setGift(m) {
+  giftMode = m;
+  gift = m === 'other' ? Math.max(0, Math.min(500, parseInt($('giftAmt').value.replace(/[^0-9]/g, ''), 10) || 0)) : Number(m);
+  drawBag();
+  if (m === 'other') $('giftAmt').focus();
+}
+function giftTyped() {
+  gift = Math.max(0, Math.min(500, parseInt($('giftAmt').value.replace(/[^0-9]/g, ''), 10) || 0));
+  drawBag();
+}
+
 /* Keeps an unfinished order on this device so people can leave and come back */
 const STORE = 'wcogic-shirt-order';
 let canSave = false;
 function save() {
   try {
     const pay = document.querySelector('input[name=pay]:checked');
-    localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), bag, name: $('name').value, phone: $('phone').value, email: $('email').value, notes: $('notes').value, pay: pay ? pay.value : '' }));
+    localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), bag, name: $('name').value, phone: $('phone').value, email: $('email').value, notes: $('notes').value, pay: pay ? pay.value : '', giftMode, gift }));
     canSave = true;
   } catch (e) { canSave = false; }
 }
@@ -288,6 +319,7 @@ function restore() {
         bag.push({ design: b.design, garment: b.garment, color: b.color, size: b.size, qty: Math.max(1, Math.min(25, parseInt(b.qty, 10) || 1)) });
     });
     ['name', 'phone', 'email', 'notes'].forEach(k => { if (d[k]) $(k).value = d[k]; });
+    if (d.giftMode) { giftMode = d.giftMode; gift = Math.max(0, Math.min(500, parseInt(d.gift, 10) || 0)); if (giftMode === 'other' && gift) $('giftAmt').value = gift; }
     return d.pay || '';
   } catch (e) { return ''; }
 }
@@ -351,7 +383,7 @@ function removeItem(i) { bag.splice(i, 1); drawBag(); }
 function bagQty(i, n) { bag[i].qty = Math.max(1, Math.min(25, bag[i].qty + n)); drawBag(); }
 
 function drawBag() {
-  const n = bag.reduce((s, b) => s + b.qty, 0), tot = bag.reduce((s, b) => s + each(b.garment, b.size) * b.qty, 0);
+  const n = bag.reduce((s, b) => s + b.qty, 0), tot = bag.reduce((s, b) => s + each(b.garment, b.size) * b.qty, 0) + (n ? gift : 0);
   const list = $('bagList'), had = list.contains(document.activeElement) ? document.activeElement.dataset.f : null;
   list.innerHTML = bag.length ? bag.map((b, i) => {
     const d = CFG.designs.find(x => x.id === b.design), c = CFG.colors.find(x => x.id === b.color);
@@ -359,11 +391,14 @@ function drawBag() {
       <div><b>${esc(d.name)} ${esc(gar(b.garment).name)}</b><span class="sub">${esc(c.name)}, ${esc(sizeName(b.size))}</span>
         <div class="mini"><button type="button" class="q" data-f="b${i}-" aria-label="One fewer" ${b.qty <= 1 ? 'disabled' : ''} onclick="bagQty(${i},-1)">−</button><output aria-label="Quantity">${b.qty}</output><button type="button" class="q" data-f="b${i}+" aria-label="One more" onclick="bagQty(${i},1)">+</button><button type="button" class="rm" onclick="removeItem(${i})">Remove</button></div></div>
       <div class="amt">${money(each(b.garment, b.size) * b.qty)}</div></div>`;
-  }).join('') : '<p class="empty">Your order is empty. Pick a style, color and size, then tap Add to order.</p>';
+  }).join('') + (gift ? `<div class="giftline"><span>Gift for the media team</span><span>${money(gift)}</span></div>` : '') : '<p class="empty">Your order is empty. Pick a style, color and size, then tap Add to order.</p>';
   if (had) { const el = list.querySelector(`[data-f="${had}"]`); if (el && !el.disabled) el.focus(); }
   save();
   $('saved').hidden = !(canSave && n > 0);
   $('bagTotal').textContent = money(tot);
+  $('giftBox').hidden = !n;
+  document.querySelectorAll('#gifts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === giftMode)));
+  $('giftOther').hidden = giftMode !== 'other';
   $('barTxt').innerHTML = `<b>${money(tot)}</b> for ${n} item${n === 1 ? '' : 's'}`;
   $('bar').classList.toggle('show', n > 0);
   document.body.classList.toggle('hasbar', n > 0);
@@ -376,7 +411,7 @@ function pickPay(i) { document.querySelectorAll('.pay').forEach((e, j) => e.clas
 
 function submitOrder() {
   const pay = document.querySelector('input[name=pay]:checked');
-  const o = { name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), notes: $('notes').value.trim(), payment: pay ? pay.value : '', items: bag };
+  const o = { name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), notes: $('notes').value.trim(), payment: pay ? pay.value : '', items: bag, gift: bag.length ? gift : 0 };
   const left = CFG.designs.find(d => pick[d.id] && pick[d.id].size);
   if (left) { const p = pick[left.id], err0 = $('err'); err0.innerHTML = `You picked a ${esc(left.name)} ${esc(gar(p.garment).name)}, ${esc(sizeName(p.size))}, but did not add it. <button type="button" class="addleft" onclick="addToBag('${left.id}')">Add it to my order</button>`; err0.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const miss = !bag.length ? 'Add at least one shirt to your order first.' : !o.name ? 'Enter your name.' : !o.phone ? 'Enter your phone number.' : !o.payment ? 'Choose how you will pay.' : '';
@@ -391,7 +426,7 @@ function submitOrder() {
 const LASTKEY = 'wcogic-shirt-last';
 let LAST = null;
 function showDone(r) {
-  LAST = r; bag.length = 0;
+  LAST = r; bag.length = 0; gift = 0; giftMode = ''; $('giftAmt').value = '';
   $('shop').hidden = true; $('bar').classList.remove('show'); document.body.classList.remove('hasbar'); $('last').hidden = true; $('hero').hidden = true; $('toast').classList.remove('show');
   try { localStorage.removeItem(STORE); localStorage.setItem(LASTKEY, JSON.stringify({ t: Date.now(), r })); } catch (e) {}
   const p = r.payment, w = $('doneWrap');
@@ -399,7 +434,7 @@ function showDone(r) {
   w.innerHTML = `<div class="done">
     <h2>Thank you. Your order is in.</h2>
     <div class="small">Your order number</div><div class="num">${esc(r.id)}</div>
-    <p class="lines">${r.lines.map(l => `${l.qty} × ${esc(l.design)} ${esc(l.item)}, ${esc(l.color)}, ${esc(sizeName(l.size))}`).join('<br>')}</p>
+    <p class="lines">${r.lines.map(l => `${l.qty} × ${esc(l.design)} ${esc(l.item)}, ${esc(l.color)}, ${esc(sizeName(l.size))}`).join('<br>')}${r.gift ? `<br>Gift for the media team: ${money(r.gift)}` : ''}</p>
     <div class="due"><span>Total due</span><span>${money(r.total)}</span></div>
     <div class="howbox"><b>Pay with ${esc(p.name)}</b><p>${esc(p.how)}</p>${btn}<p><b>Payment is due now.</b> Your order is final once it is paid.</p></div>
     <button type="button" class="again" id="chgBtn" onclick="showChange()">Change how I pay</button>
