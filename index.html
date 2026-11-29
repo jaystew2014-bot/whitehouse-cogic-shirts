@@ -202,15 +202,15 @@ footer{color:var(--soft);font-size:15px;padding:30px 0 26px}
       <div class="panel">
         <div id="bagList"></div>
         <div class="gift" id="giftBox" hidden>
-          <div class="lab">Add a gift for the media team? <span>Optional</span></div>
-          <p class="giftwhy">Every gift helps buy iPads and equipment for the media team.</p>
+          <div class="lab">Media Ministry Donation <span>Optional</span></div>
+          <p class="giftwhy">Supports technology and equipment upgrades.</p>
           <div class="gifts" id="gifts">
             <button type="button" data-g="0" onclick="setGift('0')">No thanks</button>
             <button type="button" data-g="5" onclick="setGift('5')">$5</button>
             <button type="button" data-g="10" onclick="setGift('10')">$10</button>
             <button type="button" data-g="other" onclick="setGift('other')">Other</button>
           </div>
-          <div id="giftOther" hidden><label class="f" for="giftAmt">Gift amount</label><input id="giftAmt" type="text" inputmode="numeric" placeholder="$" oninput="giftTyped()"></div>
+          <div id="giftOther" hidden><label class="f" for="giftAmt">Donation amount</label><input id="giftAmt" type="text" inputmode="numeric" placeholder="$" oninput="giftTyped()"></div>
         </div>
         <div class="total"><span>Total</span><span id="bagTotal">$0</span></div>
         <p class="saved" id="saved" hidden>Saved on this device. You can close this page and finish later.</p>
@@ -391,7 +391,7 @@ function drawBag() {
       <div><b>${esc(d.name)} ${esc(gar(b.garment).name)}</b><span class="sub">${esc(c.name)}, ${esc(sizeName(b.size))}</span>
         <div class="mini"><button type="button" class="q" data-f="b${i}-" aria-label="One fewer" ${b.qty <= 1 ? 'disabled' : ''} onclick="bagQty(${i},-1)">−</button><output aria-label="Quantity">${b.qty}</output><button type="button" class="q" data-f="b${i}+" aria-label="One more" onclick="bagQty(${i},1)">+</button><button type="button" class="rm" onclick="removeItem(${i})">Remove</button></div></div>
       <div class="amt">${money(each(b.garment, b.size) * b.qty)}</div></div>`;
-  }).join('') + (gift ? `<div class="giftline"><span>Gift for the media team</span><span>${money(gift)}</span></div>` : '') : '<p class="empty">Your order is empty. Pick a style, color and size, then tap Add to order.</p>';
+  }).join('') + (gift ? `<div class="giftline"><span>Media Ministry Donation</span><span>${money(gift)}</span></div>` : '') : '<p class="empty">Your order is empty. Pick a style, color and size, then tap Add to order.</p>';
   if (had) { const el = list.querySelector(`[data-f="${had}"]`); if (el && !el.disabled) el.focus(); }
   save();
   $('saved').hidden = !(canSave && n > 0);
@@ -434,7 +434,7 @@ function showDone(r) {
   w.innerHTML = `<div class="done">
     <h2>Thank you. Your order is in.</h2>
     <div class="small">Your order number</div><div class="num">${esc(r.id)}</div>
-    <p class="lines">${r.lines.map(l => `${l.qty} × ${esc(l.design)} ${esc(l.item)}, ${esc(l.color)}, ${esc(sizeName(l.size))}`).join('<br>')}${r.gift ? `<br>Gift for the media team: ${money(r.gift)}` : ''}</p>
+    <p class="lines">${r.lines.map(l => `${l.qty} × ${esc(l.design)} ${esc(l.item)}, ${esc(l.color)}, ${esc(sizeName(l.size))}`).join('<br>')}${r.gift ? `<br>Media Ministry Donation: ${money(r.gift)}` : ''}</p>
     <div class="due"><span>Total due</span><span>${money(r.total)}</span></div>
     <div class="howbox"><b>Pay with ${esc(p.name)}</b><p>${esc(p.how)}</p>${btn}<p><b>Payment is due now.</b> Your order is final once it is paid.</p></div>
     <button type="button" class="again" id="chgBtn" onclick="showChange()">Change how I pay</button>
