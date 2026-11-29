@@ -65,7 +65,7 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .swatches{display:flex;gap:14px;padding:4px 2px}
 .sw{width:48px;height:48px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(58,28,16,.28)}
 .sw[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(58,28,16,.28),0 0 0 3px var(--bg),0 0 0 6px var(--choc)}
-.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sizes + .sizes{margin-top:10px}
 .sz small.age{font-weight:700;font-size:12px;margin-bottom:2px}
 .sz{min-height:52px;padding:4px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:700;line-height:1.1}
@@ -231,7 +231,8 @@ const $ = id => document.getElementById(id);
 const money = n => '$' + n.toLocaleString();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const gar = id => CFG.garments.find(g => g.id === id);
-const each = (g, s) => gar(g).price + (CFG.bigSizes.includes(s) ? CFG.bigUpcharge : 0);
+const up = s => CFG.upcharges ? (CFG.upcharges[s] || 0) : (CFG.bigSizes && CFG.bigSizes.includes(s) ? CFG.bigUpcharge : 0);
+const each = (g, s) => gar(g).price + up(s);
 const key = (d, c, g) => d + '_' + c + '_' + g;
 const src = (k, w) => IMG[k] ? IMG[k].replace(/=w\d+$/, '') + '=w' + w : '';
 const isYouth = s => /^Y./.test(s);
@@ -298,14 +299,14 @@ function renderOpts(id) {
   }
   const box = $('opt-' + id);
   const had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null;
-  const big = s => CFG.bigSizes.includes(s) && CFG.bigUpcharge;
+  const big = s => up(s);
   box.innerHTML = `
     <div class="lab">Style</div>
     <div class="styles${CFG.garments.length === 3 ? ' three' : ''}" style="--n:${CFG.garments.length === 3 ? 3 : 2}">${CFG.garments.map(x => `<button type="button" class="chip" data-f="g-${x.id}" aria-pressed="${x.id === p.garment}" onclick="setOpt('${id}','garment','${x.id}')"><b>${esc(x.name)}</b><span>$${x.price}</span></button>`).join('')}</div>
     <div class="lab">Color <span>${esc(col.name)}</span></div>
     <div class="swatches">${CFG.colors.map(c => `<button type="button" class="sw" data-f="c-${c.id}" style="--c:${esc(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}" aria-pressed="${c.id === p.color}" onclick="setOpt('${id}','color','${c.id}')"></button>`).join('')}</div>
-    <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + CFG.bigUpcharge : '') : 'Tap one'}</span></div>
-    ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + CFG.bigUpcharge + '</small>' : ''}</button>`).join('')}</div>`).join('')}
+    <div class="lab">Size <span>${p.size ? sizeName(p.size) + (big(p.size) ? ', adds $' + big(p.size) : '') : 'Tap one'}</span></div>
+    ${[['Youth', CFG.sizes.filter(isYouth)], ['Adult', CFG.sizes.filter(s => !isYouth(s))]].filter(g => g[1].length).map(g => `<div class="sizes" role="group" aria-label="${g[0]} sizes">${g[1].map(s => `<button type="button" class="sz" data-f="s-${s}" aria-label="${sizeName(s)}" aria-pressed="${s === p.size}" onclick="setOpt('${id}','size','${s}')"><small class="age">${g[0]}</small>${isYouth(s) ? s.slice(1) : s}${big(s) ? '<small>+$' + big(s) + '</small>' : ''}</button>`).join('')}</div>`).join('')}
     <div class="buy">
       <div class="qty"><button type="button" data-f="q-" aria-label="One fewer" onclick="setQty('${id}',-1)">−</button><output aria-label="Quantity">${p.qty}</output><button type="button" data-f="q+" aria-label="One more" onclick="setQty('${id}',1)">+</button></div>
       <button type="button" class="add" data-f="add" ${p.size ? '' : 'disabled'} onclick="addToBag('${id}')">${p.size ? `<span>Add to order</span><span>${money(each(p.garment, p.size) * p.qty)}</span>` : '<span>Choose a size</span>'}</button>
