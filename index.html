@@ -146,8 +146,8 @@ textarea{resize:vertical}
 .again{width:100%;min-height:52px;margin-top:18px;border:1.5px solid var(--choc);border-radius:12px;background:none;font-weight:700}
 
 .hero{margin:0;background:#EFE3D3}
-.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-@media (min-width:960px){.hero{max-width:1180px;margin:28px auto 0;padding:0 18px;background:none}.hero img{border-radius:18px;aspect-ratio:12/5;object-position:50% 15%}}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+@media (min-width:960px){.hero{max-width:1000px;margin:28px auto 0;padding:0 18px;background:none}.hero img{border-radius:18px}}
 .last{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--sage-wash)}
 .last button{border:0;background:none;padding:0;margin-left:6px;color:var(--maroon);font-weight:700;text-decoration:underline}
 .pay.alt{width:100%;text-align:left}
@@ -186,7 +186,7 @@ footer{color:var(--soft);font-size:15px;padding:30px 0 26px}
   <p class="noextra">Payment is due when you order. No extra shirts will be ordered.</p>
 </div></header>
 
-<figure class="hero" id="hero" hidden><img id="heroImg" width="1600" height="900" alt="Church members wearing the Whitehouse and Emmanuel shirts, long sleeves, crewnecks and hoodies in cream, chocolate, sage and maroon"></figure>
+<figure class="hero" id="hero"><img id="heroImg" src="hero.jpg" width="1536" height="1024" alt="Church members wearing the Whitehouse and Emmanuel short sleeves, crewnecks and hoodies in cream, maroon, chocolate and sage"></figure>
 
 <div class="wrap"><p class="last" id="last" hidden></p></div>
 
@@ -270,7 +270,6 @@ const SIZES_ATTR = '(min-width:1180px) 550px, 48vw';
 let ACTIVE;
 
 function init() {
-  if (IMG.group) { const hi = $('heroImg'); hi.sizes = '(min-width:1180px) 1144px, 100vw'; hi.srcset = `${src('group', 800)} 800w, ${src('group', 1600)} 1600w`; hi.src = src('group', 1600); $('hero').hidden = false; }
   $('facts').textContent = 'Order by ' + CFG.deadline + '. Pick up at church.';
   if (CFG.closed) {
     $('facts').textContent = 'Orders are closed.';
@@ -453,7 +452,7 @@ function changePay(b, name) {
   fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'changePayment', id: LAST.id, phone: LAST.phone, payment: name }) })
     .then(r => r.json()).then(d => { if (!d.ok) return fail(d.error); LAST.payment = d.result.payment; LAST.payUrl = d.result.payUrl; showDone(LAST); }).catch(() => fail());
 }
-function newOrder() { $('doneWrap').hidden = true; $('shop').hidden = false; $('hero').hidden = !IMG.group; drawLast(); drawBag(); window.scrollTo(0, 0); }
+function newOrder() { $('doneWrap').hidden = true; $('shop').hidden = false; $('hero').hidden = false; drawLast(); drawBag(); window.scrollTo(0, 0); }
 /* Lets someone come back later and find their order number and pay button */
 function drawLast() {
   try {
