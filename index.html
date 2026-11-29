@@ -103,7 +103,8 @@ h2{font:400 24px/1.15 var(--display);margin:26px 0 12px}
 .gift{padding-top:2px}
 .gift .lab{margin-top:14px}
 .giftwhy{margin:-2px 0 10px;color:var(--soft);font-size:15px}
-.gifts{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gifts .nothx{grid-column:1/-1;font-weight:400}
 .gifts button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 4px}
 .gifts button[aria-pressed=true]{border-color:var(--maroon);background:var(--maroon);color:#fff}
 .giftline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700}
@@ -205,12 +206,15 @@ footer{color:var(--soft);font-size:15px;padding:30px 0 26px}
           <div class="lab">Media Ministry Donation <span>Optional</span></div>
           <p class="giftwhy">Supports technology and equipment upgrades.</p>
           <div class="gifts" id="gifts">
-            <button type="button" data-g="0" onclick="setGift('0')">No thanks</button>
             <button type="button" data-g="5" onclick="setGift('5')">$5</button>
             <button type="button" data-g="10" onclick="setGift('10')">$10</button>
-            <button type="button" data-g="other" onclick="setGift('other')">Other</button>
+            <button type="button" data-g="15" onclick="setGift('15')">$15</button>
+            <button type="button" data-g="25" onclick="setGift('25')">$25</button>
+            <button type="button" data-g="100" onclick="setGift('100')">$100</button>
+            <button type="button" data-g="other" onclick="setGift('other')">Custom</button>
+            <button type="button" class="nothx" data-g="0" onclick="setGift('0')">No thanks</button>
           </div>
-          <div id="giftOther" hidden><label class="f" for="giftAmt">Donation amount</label><input id="giftAmt" type="text" inputmode="numeric" placeholder="$" oninput="giftTyped()"></div>
+          <div id="giftOther" hidden><label class="f" for="giftAmt">Custom amount</label><input id="giftAmt" type="text" inputmode="numeric" placeholder="$" oninput="giftTyped()"></div>
         </div>
         <div class="total"><span>Total</span><span id="bagTotal">$0</span></div>
         <p class="saved" id="saved" hidden>Saved on this device. You can close this page and finish later.</p>
@@ -246,7 +250,6 @@ footer{color:var(--soft);font-size:15px;padding:30px 0 26px}
   <button type="button" onclick="document.getElementById('orderSec').scrollIntoView({behavior:'smooth'})">Review order</button>
 </div>
 
-<footer><div class="wrap" id="foot"></div></footer>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwChjtAqh2tMSnl8ql0o_8FHQ-iBNXX91VmNLPBzDpZ0abSyrkkub4FC30XCs8IAXvy/exec';
@@ -269,7 +272,6 @@ let ACTIVE;
 function init() {
   if (IMG.group) { const hi = $('heroImg'); hi.sizes = '(min-width:1180px) 1144px, 100vw'; hi.srcset = `${src('group', 800)} 800w, ${src('group', 1600)} 1600w`; hi.src = src('group', 1600); $('hero').hidden = false; }
   $('facts').textContent = 'Order by ' + CFG.deadline + '. Pick up at church.';
-  $('foot').textContent = 'Questions? See ' + CFG.contact + '. ' + CFG.pickup.replace(/\s*\(about[^)]*\)/, '');
   if (CFG.closed) {
     $('facts').textContent = 'Orders are closed.';
     $('shop').innerHTML = `<div class="done"><h2>Orders are closed</h2><p>The last day to order was ${esc(CFG.deadline)}.</p><p class="small">Questions? See ${esc(CFG.contact)}.</p></div>`;
