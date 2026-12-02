@@ -141,6 +141,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 .start button.sure{background:#F6E1E4;color:var(--maroon)}
 .start.none{background:#EFE2D3;color:var(--ink)}
 .bcard .mx{border:0;padding:0;background:none;margin-top:6px}
+.owe{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:#EDF2E2;color:var(--green-d);font-weight:700}
 #slips{display:none}
 @media print{
   body.slipmode #app,body.slipmode .top,body.slipmode #gate,body.slipmode .toast{display:none!important}
@@ -232,6 +233,8 @@ function img(it) {
 const sizeName = s => /^Y./.test(s) ? 'Youth ' + s.slice(1) : 'Adult ' + s;
 const sizeRank = s => { const i = CFG ? CFG.sizes.indexOf(s) : -1; return i < 0 ? 99 : i; };
 const count = o => o.items.reduce((s, i) => s + i.qty, 0);
+const owed = os => os.reduce((s, o) => s + o.items.reduce((t, i) => t + (i.cost || 0), 0), 0);
+const usd = n => '$' + (n % 1 ? n.toFixed(2) : n);
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2200); }
 
 function gate(title, text) {
@@ -364,7 +367,7 @@ function drawBatches() {
   const waiting = ORDERS.filter(o => o.paid && !o.made && !o.batch), unpaid = ORDERS.filter(o => !o.paid && !o.made && !o.batch);
   const next = ORDERS.reduce((m, o) => Math.max(m, o.batch || 0), 0) + 1, ws = waiting.reduce((s, o) => s + count(o), 0);
   const top = waiting.length
-    ? `<div class="start"><h3>Start Batch ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''}</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Batch ' + next : 'Start Batch ' + next + ' with these orders'}</button><div class="err"></div></div>`
+    ? `<div class="start"><h3>Start Batch ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''} At your prices these come to <b>${usd(owed(waiting))}</b>.</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Batch ' + next : 'Start Batch ' + next + ' with these orders'}</button><div class="err"></div></div>`
     : `<div class="start none"><h3>No paid orders waiting</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. They join a batch once paid.' : 'New paid orders will show up here, ready for the next batch.'}</p></div>`;
   const bs = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].sort((a, b) => b - a);
   $('list').innerHTML = top + bs.map(b => {
@@ -372,6 +375,7 @@ function drawBatches() {
     const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
     return `<section class="bcard"><h3>Batch ${b}</h3>
       <div class="st${left.length ? '' : ' done'}">${left.length ? (os.length - left.length) + ' of ' + os.length + ' orders completed' : '✓ All ' + os.length + ' orders completed'} · ${n} ${n === 1 ? 'shirt' : 'shirts'}</div>
+      <div class="owe">Owed to you for this batch: ${usd(owed(os))}</div>
       <div>${os.map(o => esc(o.id) + ' ' + esc(o.name)).join(' · ')}</div>
       ${matrix('Shirts in this batch', 'Blank shirts to get for Batch ' + b + '.', rows)}
       <div class="btns"><button type="button" class="btn-alt" onclick="slips(${b})">Print packing slips</button>
