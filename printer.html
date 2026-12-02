@@ -94,6 +94,46 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast{visibility:hidden}
 footer{color:var(--soft);font-size:14px;padding:0 0 30px}
+.due{display:inline-block;margin-top:10px;background:var(--bg);color:var(--choc);border-radius:99px;padding:5px 14px;font-weight:700;font-size:15px}
+.due.soon{background:#F6E1E4;color:var(--maroon)}
+.find{display:flex;gap:8px;margin-top:10px}
+.find input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff;color:var(--ink)}
+.find input:focus{border-color:var(--maroon);outline:none}
+.print{border:1.5px solid var(--choc);background:var(--paper);border-radius:12px;padding:0 16px;font-weight:700;min-height:46px;white-space:nowrap}
+.mx{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;overflow-x:auto}
+.mx h3{margin:0;font:400 22px/1.2 var(--display)}
+.mx .why{margin:2px 0 10px;color:var(--soft);font-size:15px}
+.mx table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx thead th{font-size:13px;color:var(--soft);font-weight:700;border-bottom:2px solid var(--ink)}
+.mx thead th.y{color:var(--maroon)}
+.mx th.lab{text-align:left;font-weight:700;font-size:16px}
+.mx th.lab img{width:40px;height:40px;border-radius:8px;vertical-align:middle;margin-right:10px;background:var(--bg)}
+.mx td{font-size:18px;font-weight:700}
+.mx td.z{color:#C9B8A6;font-weight:400}
+.mx tr.lr{display:none}
+@media (max-width:700px){
+  .mx th.lab:not([colspan]){display:none}
+  .mx tr.lr{display:table-row}.mx tr.lr th{border-bottom:0;padding:12px 0 0}
+  .mx tr.lr.tot th{background:none;border-top:2px solid var(--ink)}
+  .mx tr.lr.tot + tr.tot td{border-top:0}
+}
+.mx .tot td,.mx .tot th{border-top:2px solid var(--ink);border-bottom:0;background:#F7EEE4}
+.mx td.rt{font:400 22px/1 var(--display);color:var(--maroon)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-2px;margin-right:6px}
+.grand{display:flex;justify-content:space-between;align-items:baseline;background:var(--choc);color:var(--bg);border-radius:14px;padding:12px 16px}
+.grand b{font:400 30px/1 var(--display)}
+.totwrap{display:grid;gap:14px;grid-column:1/-1}
+@media print{
+  body{background:#fff;font-size:12px}
+  .top{background:#fff;color:#000;padding:0}.top p,.bar .tabs,.tools,.find .print,.refresh,.complete,.undo,.toast,.due{display:none!important}
+  .bar{position:static;border:0;padding:0}.find{display:none}
+  .stat,.card,.mx,.tot{break-inside:avoid;border-color:#999}
+  .stat.todo{background:#fff;color:#000;border-color:#000}.stat.todo span{color:#000}
+  .grand{background:#fff;color:#000;border:2px solid #000}
+  .list{display:block}.card,.mx{margin-bottom:10px}
+  .mx th.lab img{width:24px;height:24px}
+}
 
 @media (min-width:760px){
   .list{grid-template-columns:1fr 1fr;align-items:start}
@@ -107,6 +147,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 <header class="top"><div class="wrap">
   <h1>Shirt Printer</h1>
   <p>Whitehouse COGIC Shirt Sale. New orders show up here by themselves. Tap <b>Completed</b> when an order is made.</p>
+  <span class="due" id="due" hidden></span>
 </div></header>
 
 <div id="app" hidden>
@@ -123,6 +164,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
       <button class="tab" role="tab" data-v="shirts" aria-selected="false" onclick="setView('shirts')">Shirt totals<small id="tShirts"></small></button>
       <button class="tab" role="tab" data-v="done" aria-selected="false" onclick="setView('done')">Completed<small id="tDone"></small></button>
     </div>
+    <div class="find"><input type="search" id="q" placeholder="Search a name or order number" oninput="draw()" aria-label="Search orders"><button type="button" class="print" onclick="window.print()">Print</button></div>
     <div class="tools">
       <label><input type="checkbox" id="paidOnly" onchange="draw()"> Only paid orders</label>
       <span><span id="upd"></span> <button type="button" class="refresh" onclick="load(true)">Refresh</button></span>
@@ -171,6 +213,7 @@ function load(manual) {
   return cfg.then(() => post({ action: 'printerQueue' })).then(r => {
     ORDERS = r.orders;
     $('foot').textContent = 'Order deadline: ' + r.deadline + '. Questions? Contact Jaylon Stewart.';
+    showDue(r.deadline);
     $('gate').hidden = true; $('app').hidden = false;
     $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
     draw();
@@ -180,6 +223,14 @@ function load(manual) {
     if ($('app').hidden) gate('Orders did not load', 'Check your connection, then reload the page.');
     else $('upd').textContent = 'Could not update. Check your connection.';
   });
+}
+
+function showDue(txt) {
+  const end = new Date(2026, 11, 27, 23, 59), left = Math.ceil((end - Date.now()) / 864e5);
+  const el = $('due'); el.hidden = false;
+  el.className = 'due' + (left <= 7 ? ' soon' : '');
+  el.textContent = left > 1 ? 'Orders close Sunday, Dec 27 · ' + left + ' days left'
+    : left === 1 ? 'Orders close tomorrow, Dec 27' : left === 0 ? 'Orders close today' : 'Orders are closed. Final totals below.';
 }
 
 function setView(v) {
@@ -196,7 +247,8 @@ function markSeenSoon() {
 
 function draw() {
   const paidOnly = $('paidOnly').checked;
-  const pool = ORDERS.filter(o => !paidOnly || o.paid);
+  const q = ($('q').value || '').trim().toLowerCase();
+  const pool = ORDERS.filter(o => (!paidOnly || o.paid) && (!q || (o.name + ' ' + o.id).toLowerCase().includes(q)));
   const todo = pool.filter(o => !o.made).sort((a, b) => a.time - b.time);
   const done = pool.filter(o => o.made).sort((a, b) => (b.madeOn || b.time) - (a.madeOn || a.time));
   const shirts = todo.reduce((s, o) => s + count(o), 0);
@@ -209,7 +261,7 @@ function draw() {
   const rows = VIEW === 'todo' ? todo : done;
   if (!rows.length) {
     list.innerHTML = VIEW === 'todo'
-      ? '<div class="empty"><b>All caught up</b>New orders will show up here by themselves.</div>'
+      ? (q ? '<div class="empty"><b>No match</b>No open order has that name or number.</div>' : '<div class="empty"><b>All caught up</b>New orders will show up here by themselves.</div>')
       : '<div class="empty"><b>Nothing completed yet</b>Orders you mark Completed will show up here.</div>';
     return;
   }
@@ -234,21 +286,41 @@ function card(o) {
   </article>`;
 }
 
-function drawTotals(todo) {
-  const groups = {};
+const SW = { cream: '#EFE3CC', maroon: '#6E1626', chocolate: '#4A2717', brown: '#4A2717', sage: '#A7B98B' };
+const sw = c => SW[String(c).toLowerCase().split(' ')[0]] || '#ccc';
+function matrix(title, why, rows) {
+  // rows: [{label, it, sizes:{S:n}, n}]
+  const used = [...new Set(rows.flatMap(r => Object.keys(r.sizes)))].sort((a, b) => sizeRank(a) - sizeRank(b));
+  const colT = used.map(z => rows.reduce((t, r) => t + (r.sizes[z] || 0), 0)), all = colT.reduce((a, b) => a + b, 0);
+  const lab = z => /^Y./.test(z) ? 'Youth ' + z.slice(1) : z;
+  return `<section class="mx"><h3>${esc(title)}</h3><p class="why">${esc(why)}</p><table>
+    <thead><tr><th class="lab"></th>${used.map(z => `<th class="${/^Y./.test(z) ? 'y' : ''}">${esc(lab(z))}</th>`).join('')}<th>Total</th></tr></thead>
+    <tbody>${rows.map(r => { const u = img(r.it), name = `${u ? `<img src="${esc(u)}" alt="">` : ''}<span class="dot" style="background:${sw(r.it.color)}"></span>${esc(r.label)}`; return `<tr class="lr"><th class="lab" colspan="${used.length + 1}">${name}</th></tr><tr><th class="lab">${name}</th>${used.map(z => r.sizes[z] ? `<td>${r.sizes[z]}</td>` : '<td class="z">–</td>').join('')}<td class="rt">${r.n}</td></tr>`; }).join('')}
+    <tr class="lr tot"><th class="lab" colspan="${used.length + 1}">All sizes</th></tr><tr class="tot"><th class="lab">All sizes</th>${colT.map(n => `<td>${n}</td>`).join('')}<td class="rt">${all}</td></tr></tbody></table></section>`;
+}
+function group(todo, keyOf, labelOf) {
+  const g = {};
   todo.forEach(o => o.items.forEach(it => {
-    const k = it.design + '|' + it.item + '|' + it.color;
-    const g = groups[k] || (groups[k] = { it, sizes: {}, n: 0 });
-    g.sizes[it.size] = (g.sizes[it.size] || 0) + it.qty; g.n += it.qty;
+    const k = keyOf(it), x = g[k] || (g[k] = { it, label: labelOf(it), sizes: {}, n: 0 });
+    x.sizes[it.size] = (x.sizes[it.size] || 0) + it.qty; x.n += it.qty;
   }));
-  const keys = Object.keys(groups);
-  if (!keys.length) { $('list').innerHTML = '<div class="empty"><b>Nothing left to make</b>Shirt totals for open orders show up here.</div>'; return; }
-  const byDesign = {};
-  keys.forEach(k => { const d = groups[k].it.design; (byDesign[d] = byDesign[d] || []).push(groups[k]); });
-  const order = CFG ? CFG.designs.map(d => d.name) : Object.keys(byDesign);
-  $('list').innerHTML = order.filter(d => byDesign[d]).map(d => `<section class="tot"><h3>${esc(d)}</h3>${byDesign[d]
-    .sort((a, b) => (a.it.item + a.it.color).localeCompare(b.it.item + b.it.color))
-    .map(g => { const u = img(g.it); return `<div class="row">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span></span>'}<div><b>${esc(g.it.item)}, ${esc(g.it.color)}</b><div class="chips">${Object.keys(g.sizes).sort((a, b) => sizeRank(a) - sizeRank(b)).map(s => `<span class="chip">${esc(sizeName(s))}<b>×${g.sizes[s]}</b></span>`).join('')}</div></div><span class="qty">${g.n}</span></div>`; }).join('')}</section>`).join('');
+  const gOrder = CFG ? CFG.garments.map(x => x.name) : [], cOrder = CFG ? CFG.colors.map(x => x.name) : [];
+  const rk = (arr, v) => { const i = arr.indexOf(v); return i < 0 ? 99 : i; };
+  return Object.values(g).sort((a, b) => rk(gOrder, a.it.item) - rk(gOrder, b.it.item) || rk(cOrder, a.it.color) - rk(cOrder, b.it.color));
+}
+function drawTotals(todo) {
+  if (!todo.length) { $('list').innerHTML = '<div class="empty"><b>Nothing left to make</b>Shirt totals for open orders show up here.</div>'; return; }
+  const n = todo.reduce((s, o) => s + count(o), 0);
+  const blanks = group(todo, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
+  const designs = CFG ? CFG.designs.map(d => d.name) : [...new Set(todo.flatMap(o => o.items.map(i => i.design)))];
+  const prints = designs.map(d => {
+    const rows = group(todo.map(o => ({ items: o.items.filter(i => i.design === d) })), it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
+    return rows.length ? matrix(d + ' design', 'Shirts to print with the ' + d + ' design.', rows) : '';
+  }).join('');
+  $('list').innerHTML = `<div class="totwrap">
+    <div class="grand"><span>Shirts to make from ${todo.length} open ${todo.length === 1 ? 'order' : 'orders'}</span><b>${n}</b></div>
+    ${matrix('Blank shirts to get', 'Every open order added up by style, color and size, before printing.', blanks)}
+    ${prints}</div>`;
 }
 
 function mark(id, made, btn) {
