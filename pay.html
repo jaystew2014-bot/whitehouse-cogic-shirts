@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .batch ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .batch li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
 .batch li span:last-child{color:var(--soft);white-space:nowrap}
+.owe{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:10px;background:#EDF2E2;color:var(--green-d);font-weight:700;font-size:15px}
 .hint{background:#EFE2D3;border-radius:14px;padding:12px 16px;font-size:15px}
 .empty{text-align:center;color:var(--soft);padding:36px 12px}
 .empty b{display:block;font:400 24px/1.2 var(--display);color:var(--ink);margin-bottom:6px}
@@ -197,6 +198,7 @@ function drawPickup(batches) {
       : `<button type="button" class="big${armed === b ? ' sure' : ''}" onclick="ready(${b},this)">${armed === b ? 'Tap again to email ' + withEmail + (withEmail === 1 ? ' buyer' : ' buyers') : 'Shirts are at church: email buyers'}</button>`;
     return `<section class="batch"><h3>Batch ${b}</h3>
       <div class="st ${made ? 'made' : 'making'}">${made ? 'Made. Ready to hand out.' : 'Amy is still making this batch.'}</div>
+      <div class="owe">Owed to Amy: ${money(os.reduce((s, o) => s + o.items.reduce((t, i) => t + (i.cost || 0), 0), 0))}</div>
       <ul>${os.map(o => `<li><span>${esc(o.name)} · ${esc(o.id)}</span><span>${shirts(o)} ${shirts(o) === 1 ? 'shirt' : 'shirts'}${o.hasEmail ? '' : ' · no email'}</span></li>`).join('')}</ul>
       <div class="act">${btn}</div><div class="err"></div></section>`;
   }).join('');
