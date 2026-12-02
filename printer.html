@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .stat.todo span{color:#fff;opacity:.85}
 
 .bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
 .tab{border:0;border-radius:9px;background:none;padding:10px 4px;font-weight:700;font-size:15px;line-height:1.2}
 .tab[aria-selected=true]{background:var(--choc);color:var(--bg)}
 .tab small{display:block;font-weight:400;font-size:13px;opacity:.8}
@@ -124,6 +124,37 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 .grand{display:flex;justify-content:space-between;align-items:baseline;background:var(--choc);color:var(--bg);border-radius:14px;padding:12px 16px}
 .grand b{font:400 30px/1 var(--display)}
 .totwrap{display:grid;gap:14px;grid-column:1/-1}
+.tag.batch{background:#EFE2D3;color:var(--choc)}
+.bcard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
+.bcard h3{margin:0;font:400 24px/1.2 var(--display)}
+.bcard .st{margin:2px 0 10px;font-weight:700;color:var(--maroon)}
+.bcard .st.done{color:var(--green-d)}
+.bcard .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bcard .btns button{flex:1;min-width:200px;min-height:50px;border-radius:12px;font-weight:700;font-size:17px}
+.btn-main{border:0;background:var(--maroon);color:#fff}
+.btn-main.sure{background:var(--choc)}
+.btn-alt{border:1.5px solid var(--choc);background:var(--paper)}
+.start{background:var(--choc);color:var(--bg);border-radius:16px;padding:16px;grid-column:1/-1}
+.start h3{margin:0 0 4px;font:400 24px/1.2 var(--display)}
+.start p{margin:0 0 12px;opacity:.92}
+.start button{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--bg);color:var(--choc);font-weight:700;font-size:18px}
+.start button.sure{background:#F6E1E4;color:var(--maroon)}
+.start.none{background:#EFE2D3;color:var(--ink)}
+.bcard .mx{border:0;padding:0;background:none;margin-top:6px}
+#slips{display:none}
+@media print{
+  body.slipmode #app,body.slipmode .top,body.slipmode #gate,body.slipmode .toast{display:none!important}
+  body.slipmode #slips{display:grid!important;grid-template-columns:1fr 1fr;gap:0}
+  .slip{border:1.5px dashed #555;padding:14px 16px;break-inside:avoid;font-size:13px;min-height:2.6in}
+  .slip .sid{font:400 26px/1 var(--display)}
+  .slip .sname{font-size:18px;font-weight:700;margin:4px 0 2px}
+  .slip .sb{font-size:12px;color:#555}
+  .slip ul{list-style:none;padding:0;margin:10px 0 0}
+  .slip li{padding:3px 0;font-size:14px}
+  .slip li:before{content:'\2610  ';font-size:16px}
+  .slip .sn{margin-top:8px;font-style:italic}
+  .slip .sf{margin-top:10px;font-size:11px;color:#555}
+}
 @media print{
   body{background:#fff;font-size:12px}
   .top{background:#fff;color:#000;padding:0}.top p,.bar .tabs,.tools,.find .print,.refresh,.complete,.undo,.toast,.due{display:none!important}
@@ -161,6 +192,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
   <div class="bar"><div class="wrap">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-v="todo" aria-selected="true" onclick="setView('todo')">To make<small id="tTodo"></small></button>
+      <button class="tab" role="tab" data-v="batches" aria-selected="false" onclick="setView('batches')">Batches<small id="tBatches"></small></button>
       <button class="tab" role="tab" data-v="shirts" aria-selected="false" onclick="setView('shirts')">Shirt totals<small id="tShirts"></small></button>
       <button class="tab" role="tab" data-v="done" aria-selected="false" onclick="setView('done')">Completed<small id="tDone"></small></button>
     </div>
@@ -176,6 +208,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 
 <div class="wrap" id="gate"><div class="msg"><h2>Loading orders…</h2></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="slips"></div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwChjtAqh2tMSnl8ql0o_8FHQ-iBNXX91VmNLPBzDpZ0abSyrkkub4FC30XCs8IAXvy/exec';
@@ -256,8 +289,11 @@ function draw() {
   $('tTodo').textContent = todo.length + (todo.length === 1 ? ' order' : ' orders');
   $('tShirts').textContent = shirts + (shirts === 1 ? ' shirt' : ' shirts');
   $('tDone').textContent = done.length + (done.length === 1 ? ' order' : ' orders');
+  const nb = [...new Set(ORDERS.filter(o => o.batch && !o.made).map(o => o.batch))].length;
+  $('tBatches').textContent = nb ? nb + ' open' : 'none open';
   const list = $('list');
   if (VIEW === 'shirts') return drawTotals(todo);
+  if (VIEW === 'batches') return drawBatches();
   const rows = VIEW === 'todo' ? todo : done;
   if (!rows.length) {
     list.innerHTML = VIEW === 'todo'
@@ -279,7 +315,7 @@ function card(o) {
     : `<button type="button" class="complete" onclick="mark('${esc(o.id)}',true,this)">Completed</button>`;
   return `<article class="card${o.made ? ' done' : ''}${isNew ? ' new' : ''}" id="o-${esc(o.id)}">
     <div class="head"><div><div class="num">${esc(o.id)}</div><div class="who">${esc(o.name)}</div><div class="when">${esc(when(o.time))} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div></div>
-      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
+      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.batch ? `<span class="tag batch">Batch ${o.batch}</span>` : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
     <ul class="items">${items}</ul>
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
@@ -322,6 +358,52 @@ function drawTotals(todo) {
     ${matrix('Blank shirts to get', 'Every open order added up by style, color and size, before printing.', blanks)}
     ${prints}</div>`;
 }
+
+let armed = null;
+function drawBatches() {
+  const waiting = ORDERS.filter(o => o.paid && !o.made && !o.batch), unpaid = ORDERS.filter(o => !o.paid && !o.made && !o.batch);
+  const next = ORDERS.reduce((m, o) => Math.max(m, o.batch || 0), 0) + 1, ws = waiting.reduce((s, o) => s + count(o), 0);
+  const top = waiting.length
+    ? `<div class="start"><h3>Start Batch ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''}</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Batch ' + next : 'Start Batch ' + next + ' with these orders'}</button><div class="err"></div></div>`
+    : `<div class="start none"><h3>No paid orders waiting</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. They join a batch once paid.' : 'New paid orders will show up here, ready for the next batch.'}</p></div>`;
+  const bs = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].sort((a, b) => b - a);
+  $('list').innerHTML = top + bs.map(b => {
+    const os = ORDERS.filter(o => o.batch === b), left = os.filter(o => !o.made), n = os.reduce((s, o) => s + count(o), 0);
+    const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
+    return `<section class="bcard"><h3>Batch ${b}</h3>
+      <div class="st${left.length ? '' : ' done'}">${left.length ? (os.length - left.length) + ' of ' + os.length + ' orders completed' : '✓ All ' + os.length + ' orders completed'} · ${n} ${n === 1 ? 'shirt' : 'shirts'}</div>
+      <div>${os.map(o => esc(o.id) + ' ' + esc(o.name)).join(' · ')}</div>
+      ${matrix('Shirts in this batch', 'Blank shirts to get for Batch ' + b + '.', rows)}
+      <div class="btns"><button type="button" class="btn-alt" onclick="slips(${b})">Print packing slips</button>
+      ${left.length ? `<button type="button" class="btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again to complete ' + left.length + (left.length === 1 ? ' order' : ' orders') : 'Mark whole batch completed'}</button>` : ''}</div>
+      <div class="err"></div></section>`;
+  }).join('');
+}
+function startBatch(btn) {
+  if (armed !== 'new') { armed = 'new'; draw(); return; }
+  armed = null; btn.disabled = true; btn.textContent = 'Starting…';
+  post({ action: 'printerBatch' }).then(r => {
+    ORDERS.forEach(o => { if (r.ids.includes(o.id)) o.batch = r.batch; });
+    draw(); toast('Batch ' + r.batch + ' started with ' + r.ids.length + (r.ids.length === 1 ? ' order' : ' orders'));
+  }).catch(e => { draw(); const err = $('list').querySelector('.start .err'); if (err) err.textContent = e.message; });
+}
+function doneBatch(b, btn) {
+  if (armed !== b) { armed = b; draw(); return; }
+  armed = null; btn.disabled = true; btn.textContent = 'Saving…';
+  post({ action: 'printerMarkBatch', batch: b }).then(r => {
+    ORDERS.forEach(o => { if (r.ids.includes(o.id)) { o.made = true; o.madeOn = r.madeOn; } });
+    draw(); toast('Batch ' + b + ' marked completed');
+  }).catch(e => { btn.disabled = false; btn.textContent = 'Mark whole batch completed'; const err = btn.closest('.bcard').querySelector('.err'); if (err) err.textContent = e.message; });
+}
+function slips(b) {
+  const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
+  $('slips').innerHTML = os.map(o => `<div class="slip"><div class="sb">Whitehouse COGIC Shirt Sale · Batch ${b}</div><div class="sid">${esc(o.id)}</div><div class="sname">${esc(o.name)}</div>
+    <ul>${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<li>${it.qty} × ${esc(it.design)} ${esc(it.item)}, ${esc(it.color)}, ${esc(sizeName(it.size))}</li>`).join('')}</ul>
+    ${o.notes ? `<div class="sn">Note: ${esc(o.notes)}</div>` : ''}<div class="sf">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · Thank you for supporting our Media Ministry!</div></div>`).join('');
+  document.body.classList.add('slipmode');
+  window.print();
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('slipmode'));
 
 function mark(id, made, btn) {
   const cardEl = $('o-' + id), err = cardEl && cardEl.querySelector('.err');
