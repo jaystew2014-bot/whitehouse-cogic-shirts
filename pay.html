@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payments · Whitehouse COGIC Shirt Sale</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3F1D10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caprasimo&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FCF2E9; --paper:#FFFBF6; --ink:#3A1C10; --soft:#6F5244; --line:#E6D5C3;
+  --choc:#3F1D10; --maroon:#6E1626; --maroon-d:#571020; --green:#CFE0B4; --green-d:#3E5A1F;
+  --display:'Caprasimo',Georgia,'Times New Roman',serif;
+  --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.top{background:var(--choc);color:var(--bg);padding:20px 0 18px}
+.top h1{font:400 clamp(28px,6.6vw,42px)/1.08 var(--display);margin:0}
+.top p{margin:6px 0 0;font-size:16px;opacity:.92;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:400 28px/1.05 var(--display)}
+.stat span{color:var(--soft);font-size:14px;line-height:1.2;display:block}
+.stat.owed{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.stat.owed span{color:#fff;opacity:.85}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
+.tab{border:0;border-radius:9px;background:none;padding:10px 4px;font-weight:700;font-size:15px;line-height:1.2}
+.tab[aria-selected=true]{background:var(--choc);color:var(--bg)}
+.tab small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.find{display:flex;gap:8px;margin-top:10px}
+.find input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff;color:var(--ink)}
+.find input:focus{border-color:var(--maroon);outline:none}
+.upd{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;font-size:15px;color:var(--soft)}
+.refresh{border:0;background:none;padding:0;color:var(--maroon);font-weight:700;text-decoration:underline;font-size:15px}
+.list{display:grid;gap:14px;padding:16px 0 40px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px}
+.card.paid{background:#F6F8F1;border-color:#D5E2C3}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.num{font-size:14px;color:var(--soft);font-weight:700}
+.who{font:400 24px/1.15 var(--display);margin-top:2px}
+.amt{font:400 30px/1 var(--display);color:var(--maroon);white-space:nowrap}
+.card.paid .amt{color:var(--green-d)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px;color:var(--soft)}
+.meta a{color:var(--maroon);font-weight:700}
+.how{display:inline-block;padding:2px 10px;border-radius:99px;background:#EFE2D3;color:var(--choc);font-weight:700;font-size:14px}
+.items{margin:10px 0 0;padding:0 0 0 18px;font-size:15px}
+.flag{margin-top:8px;font-size:14px;color:var(--soft)}
+.flag b{color:var(--ink)}
+.note{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#FFF4D6;font-size:15px}
+.act{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.big{flex:1;min-height:54px;border:0;border-radius:12px;background:var(--maroon);color:#fff;font-weight:700;font-size:18px}
+.big:hover{background:var(--maroon-d)}
+.big:disabled{opacity:.6;cursor:wait}
+.big.sure{background:var(--choc)}
+.okline{flex:1;color:var(--green-d);font-weight:700}
+.undo{border:0;background:none;padding:8px 0;color:var(--soft);text-decoration:underline;font-size:15px}
+.err{color:var(--maroon);font-weight:700;margin-top:8px;font-size:15px}
+.err:empty{display:none}
+.batch{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px}
+.batch h3{margin:0;font:400 24px/1.2 var(--display)}
+.batch .st{margin:2px 0 8px;font-weight:700}
+.st.making{color:var(--maroon)} .st.made{color:var(--green-d)}
+.batch ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.batch li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.batch li span:last-child{color:var(--soft);white-space:nowrap}
+.hint{background:#EFE2D3;border-radius:14px;padding:12px 16px;font-size:15px}
+.empty{text-align:center;color:var(--soft);padding:36px 12px}
+.empty b{display:block;font:400 24px/1.2 var(--display);color:var(--ink);margin-bottom:6px}
+.msg{max-width:560px;margin:40px auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center}
+.msg h2{font:400 26px/1.2 var(--display);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;z-index:6;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:700;max-width:92vw;text-align:center;transition:transform .25s;visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+@media (min-width:760px){.list{grid-template-columns:1fr 1fr;align-items:start}.stats{grid-template-columns:repeat(3,minmax(0,230px))}}
+@media (min-width:1100px){.list{grid-template-columns:1fr 1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Payments</h1>
+  <p>Whitehouse COGIC Shirt Sale. Tap <b>Mark paid</b> when money comes in. Buyers with an email get a receipt by themselves.</p>
+</div></header>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat owed"><b id="sOwed">$0</b><span>still owed</span></div>
+      <div class="stat"><b id="sIn">$0</b><span>collected</span></div>
+      <div class="stat"><b id="sGift">$0</b><span>in donations</span></div>
+    </div>
+  </div>
+  <div class="bar"><div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-v="unpaid" aria-selected="true" onclick="setView('unpaid')">Not paid<small id="tUnpaid"></small></button>
+      <button class="tab" role="tab" data-v="paid" aria-selected="false" onclick="setView('paid')">Paid<small id="tPaid"></small></button>
+      <button class="tab" role="tab" data-v="pickup" aria-selected="false" onclick="setView('pickup')">Pickup<small id="tPickup"></small></button>
+    </div>
+    <div class="find"><input type="search" id="q" placeholder="Search a name or order number" oninput="draw()" aria-label="Search orders"></div>
+    <div class="upd"><span id="upd"></span><button type="button" class="refresh" onclick="load(true)">Refresh</button></div>
+  </div></div>
+  <div class="wrap"><div class="list" id="list"></div></div>
+</div>
+
+<div class="wrap" id="gate"><div class="msg"><h2>Loading orders…</h2></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwChjtAqh2tMSnl8ql0o_8FHQ-iBNXX91VmNLPBzDpZ0abSyrkkub4FC30XCs8IAXvy/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+let ORDERS = [], VIEW = 'unpaid', armed = null;
+
+const post = body => fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(Object.assign({ key: KEY }, body)) })
+  .then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error || 'Something went wrong.'); return d.result; });
+const money = n => '$' + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n || 0));
+const day = t => t ? new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+const sizeName = s => /^Y./.test(s) ? 'Youth ' + s.slice(1) : 'Adult ' + s;
+const shirts = o => o.items.reduce((s, i) => s + i.qty, 0);
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 3200); }
+function gate(title, text) { $('app').hidden = true; $('gate').innerHTML = `<div class="msg"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`; $('gate').hidden = false; }
+
+function load(manual) {
+  if (!KEY) return gate('This link is missing its key', 'Ask Jaylon Stewart to send you the Payments link again.');
+  return post({ action: 'payQueue' }).then(r => {
+    ORDERS = r.orders; $('gate').hidden = true; $('app').hidden = false;
+    $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
+    draw(); if (manual) toast('Orders updated');
+  }).catch(e => {
+    if (/not valid/.test(e.message)) return gate('This link is not valid', e.message);
+    if ($('app').hidden) gate('Orders did not load', 'Check your connection, then reload the page.');
+    else $('upd').textContent = 'Could not update. Check your connection.';
+  });
+}
+function setView(v) { VIEW = v; armed = null; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v)); draw(); }
+
+function draw() {
+  const q = ($('q').value || '').trim().toLowerCase();
+  const pool = ORDERS.filter(o => !q || (o.name + ' ' + o.id).toLowerCase().includes(q));
+  const unpaid = pool.filter(o => !o.paid).sort((a, b) => a.time - b.time);
+  const paid = pool.filter(o => o.paid).sort((a, b) => b.time - a.time);
+  const batches = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].sort((a, b) => b - a);
+  $('sOwed').textContent = money(ORDERS.filter(o => !o.paid).reduce((s, o) => s + o.total, 0));
+  $('sIn').textContent = money(ORDERS.filter(o => o.paid).reduce((s, o) => s + o.total, 0));
+  $('sGift').textContent = money(ORDERS.reduce((s, o) => s + (o.gift || 0), 0));
+  $('tUnpaid').textContent = unpaid.length + (unpaid.length === 1 ? ' order' : ' orders');
+  $('tPaid').textContent = paid.length + (paid.length === 1 ? ' order' : ' orders');
+  $('tPickup').textContent = batches.length + (batches.length === 1 ? ' batch' : ' batches');
+  if (VIEW === 'pickup') return drawPickup(batches);
+  const rows = VIEW === 'unpaid' ? unpaid : paid;
+  $('list').innerHTML = rows.length ? rows.map(card).join('') : (VIEW === 'unpaid'
+    ? `<div class="empty"><b>${q ? 'No match' : 'Everyone has paid'}</b>${q ? 'No unpaid order has that name or number.' : 'New unpaid orders will show up here.'}</div>`
+    : `<div class="empty"><b>${q ? 'No match' : 'No payments yet'}</b>${q ? 'No paid order has that name or number.' : 'Orders you mark paid show up here.'}</div>`);
+}
+
+function card(o) {
+  const items = o.items.map(i => `<li>${i.qty} × ${esc(i.design)} ${esc(i.item)}, ${esc(i.color)}, ${esc(sizeName(i.size))}</li>`).join('');
+  const tel = o.phone ? `<a href="tel:${esc(o.phone.replace(/[^\d+]/g, ''))}">${esc(o.phone)}</a>` : '';
+  const flags = [];
+  if (o.gift) flags.push(`Includes a <b>${money(o.gift)}</b> donation`);
+  if (!o.hasEmail) flags.push('No email on this order, so no receipt or reminder is sent');
+  else if (!o.paid && o.reminded) flags.push('Payment reminder emailed ' + esc(day(o.reminded)));
+  const act = o.paid
+    ? `<span class="okline">✓ Paid</span><button type="button" class="undo" onclick="mark('${esc(o.id)}',false,this)">Mark not paid</button>`
+    : `<button type="button" class="big" onclick="mark('${esc(o.id)}',true,this)">Mark paid · ${money(o.total)}</button>`;
+  return `<article class="card${o.paid ? ' paid' : ''}" id="o-${esc(o.id)}">
+    <div class="head"><div><div class="num">${esc(o.id)} · ${esc(day(o.time))} · ${shirts(o)} ${shirts(o) === 1 ? 'shirt' : 'shirts'}</div><div class="who">${esc(o.name)}</div></div><div class="amt">${money(o.total)}</div></div>
+    <div class="meta"><span class="how">${esc(o.payment || 'Payment not chosen')}</span>${tel}</div>
+    <ul class="items">${items}</ul>
+    ${flags.length ? `<div class="flag">${flags.join(' · ')}</div>` : ''}
+    ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
+    <div class="act">${act}</div><div class="err"></div>
+  </article>`;
+}
+
+function drawPickup(batches) {
+  const waiting = ORDERS.filter(o => o.paid && !o.made && !o.batch);
+  const hint = `<div class="hint" style="grid-column:1/-1">${waiting.length
+    ? `<b>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting for Amy's next batch</b> (${waiting.reduce((s, o) => s + shirts(o), 0)} shirts). Amy starts a batch from her printer page.`
+    : 'Amy starts a batch from her printer page. Each batch shows up here so you can tell buyers their shirts are ready.'}</div>`;
+  if (!batches.length) { $('list').innerHTML = hint; return; }
+  $('list').innerHTML = hint + batches.map(b => {
+    const os = ORDERS.filter(o => o.batch === b), made = os.every(o => o.made), sent = os.every(o => o.ready);
+    const withEmail = os.filter(o => o.hasEmail && !o.ready).length;
+    const btn = sent ? `<span class="okline">✓ Pickup emails sent ${esc(day(Math.max(...os.map(o => o.ready))))}</span>`
+      : `<button type="button" class="big${armed === b ? ' sure' : ''}" onclick="ready(${b},this)">${armed === b ? 'Tap again to email ' + withEmail + (withEmail === 1 ? ' buyer' : ' buyers') : 'Shirts are at church: email buyers'}</button>`;
+    return `<section class="batch"><h3>Batch ${b}</h3>
+      <div class="st ${made ? 'made' : 'making'}">${made ? 'Made. Ready to hand out.' : 'Amy is still making this batch.'}</div>
+      <ul>${os.map(o => `<li><span>${esc(o.name)} · ${esc(o.id)}</span><span>${shirts(o)} ${shirts(o) === 1 ? 'shirt' : 'shirts'}${o.hasEmail ? '' : ' · no email'}</span></li>`).join('')}</ul>
+      <div class="act">${btn}</div><div class="err"></div></section>`;
+  }).join('');
+}
+
+function mark(id, paid, btn) {
+  const el = $('o-' + id), err = el && el.querySelector('.err');
+  btn.disabled = true; if (err) err.textContent = '';
+  const was = btn.textContent; btn.textContent = 'Saving…';
+  post({ action: 'payMark', id, paid }).then(r => {
+    const o = ORDERS.find(x => x.id === id); if (o) o.paid = r.paid;
+    draw(); toast(paid ? id + ' marked paid.' + (r.emailed ? ' Receipt emailed.' : '') : id + ' moved back to Not paid.');
+  }).catch(e => { btn.disabled = false; btn.textContent = was; if (err) err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
+}
+function ready(b, btn) {
+  if (armed !== b) { armed = b; draw(); return; }
+  armed = null; btn.disabled = true; btn.textContent = 'Sending…';
+  const err = btn.closest('.batch').querySelector('.err');
+  post({ action: 'payReady', batch: b }).then(r => {
+    const now = Date.now(); ORDERS.forEach(o => { if (o.batch === b && !o.ready) o.ready = now; });
+    draw(); toast('Batch ' + b + ': ' + r.sent + (r.sent === 1 ? ' buyer' : ' buyers') + ' emailed.');
+  }).catch(e => { btn.disabled = false; draw(); if (err) err.textContent = e.message || 'That did not send. Try again.'; });
+}
+
+load();
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
