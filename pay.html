@@ -40,6 +40,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .stat.amy{background:#EDF2E2;border-color:#D5E2C3}
 .stat.media{background:var(--choc);border-color:var(--choc);color:var(--bg)}
 .stat.media span{color:var(--bg);opacity:.85}
+.stat em{display:block;font-style:normal;font-weight:700;font-size:13px;line-height:1.25;margin-top:4px;color:var(--maroon)}
+.stat.media em{color:#F4C9B5}
+.stat em:empty{display:none}
 .bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
 .tab{border:0;border-radius:9px;background:none;padding:10px 4px;font-weight:700;font-size:15px;line-height:1.2}
@@ -139,8 +142,8 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
       <div class="stat owed"><b id="sOwed">$0</b><span>still owed</span></div>
       <div class="stat"><b id="sIn">$0</b><span>collected</span></div>
       <div class="stat"><b id="sGift">$0</b><span>in donations</span></div>
-      <div class="stat amy"><b id="sAmy">$0</b><span>owed to Amy for paid orders</span></div>
-      <div class="stat media"><b id="sMedia">$0</b><span>left for the Media Ministry</span></div>
+      <div class="stat amy"><b id="sAmy">$0</b><span>owed to Amy, all orders</span><em id="sAmyN"></em></div>
+      <div class="stat media"><b id="sMedia">$0</b><span>for the Media Ministry, all orders</span><em id="sMediaN"></em></div>
     </div>
   </div>
   <div class="bar"><div class="wrap">
@@ -217,9 +220,11 @@ function draw() {
   $('sOwed').textContent = money(ORDERS.filter(o => !o.paid).reduce((s, o) => s + o.total, 0));
   $('sIn').textContent = money(ORDERS.filter(o => o.paid).reduce((s, o) => s + o.total, 0));
   $('sGift').textContent = money(ORDERS.reduce((s, o) => s + (o.gift || 0), 0));
-  const paidAll = ORDERS.filter(o => o.paid), inAll = paidAll.reduce((s, o) => s + o.total, 0);
-  const amy = paidAll.reduce((s, o) => s + o.items.reduce((t, i) => t + (i.cost || 0), 0), 0);
-  $('sAmy').textContent = money(amy); $('sMedia').textContent = money(inAll - amy);
+  const cost = o => o.items.reduce((t, i) => t + (i.cost || 0), 0), un = ORDERS.filter(o => !o.paid);
+  const amyAll = ORDERS.reduce((s, o) => s + cost(o), 0), amyUn = un.reduce((s, o) => s + cost(o), 0);
+  const medAll = ORDERS.reduce((s, o) => s + o.total, 0) - amyAll, medUn = un.reduce((s, o) => s + o.total - cost(o), 0);
+  $('sAmy').textContent = money(amyAll); $('sAmyN').textContent = amyUn ? money(amyUn) + ' of it is from unpaid orders' : '';
+  $('sMedia').textContent = money(medAll); $('sMediaN').textContent = medUn ? money(medUn) + ' not in hand yet' : '';
   $('tUnpaid').textContent = unpaid.length + (unpaid.length === 1 ? ' order' : ' orders');
   $('tPaid').textContent = paid.length + (paid.length === 1 ? ' order' : ' orders');
   $('tPickup').textContent = batches.length + (batches.length === 1 ? ' batch' : ' batches');
