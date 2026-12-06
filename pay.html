@@ -82,6 +82,36 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .msg h2{font:400 26px/1.2 var(--display);margin:0 0 10px}
 .toast{position:fixed;bottom:18px;left:50%;z-index:6;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:700;max-width:92vw;text-align:center;transition:transform .25s;visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible}
+.addpaper{display:block;width:100%;min-height:50px;margin-top:10px;border:2px dashed var(--maroon);border-radius:12px;background:var(--paper);color:var(--maroon);font-weight:700;font-size:17px}
+.addpaper:hover{background:#fff}
+dialog.po{width:min(640px,100vw);max-width:100vw;max-height:100dvh;margin:auto;border:0;border-radius:18px;padding:0;background:var(--paper);color:var(--ink)}
+dialog.po::backdrop{background:rgba(42,20,10,.55)}
+.po form{display:block;padding:18px 18px 20px}
+.po h2{font:400 26px/1.15 var(--display);margin:0}
+.po .sub{margin:4px 0 14px;color:var(--soft);font-size:15px}
+.po h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+.po label{display:block;font-size:14px;font-weight:700;color:var(--soft)}
+.po select,.po input[type=text],.po input[type=tel],.po input[type=number]{display:block;width:100%;min-height:46px;margin-top:3px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+.po select:focus,.po input:focus{border-color:var(--maroon);outline:none}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.pl .row4{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl .lt{font-weight:700}
+.pl .rm{border:0;background:none;color:var(--maroon);text-decoration:underline;font-size:15px;padding:6px 0}
+.pl .qty{width:90px}
+.more{border:0;background:none;color:var(--maroon);font-weight:700;text-decoration:underline;padding:6px 0;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>*,.po .one{margin-top:8px}
+.chk{display:flex!important;align-items:center;gap:10px;margin-top:14px;font-size:17px!important;color:var(--ink)!important}
+.chk input{width:24px;height:24px;accent-color:var(--green-d)}
+.potot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.potot b{font:400 32px/1 var(--display);color:var(--maroon)}
+.pobtns{display:flex;gap:10px;margin-top:14px}
+.pobtns .big{flex:2}
+.ghost{flex:1;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:none;font-weight:700}
+.done{text-align:center;padding:10px 0 4px}
+.done .no{font:400 46px/1 var(--display);color:var(--maroon);margin:8px 0}
+.done p{margin:6px 0}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
 @media (min-width:760px){.list{grid-template-columns:1fr 1fr;align-items:start}.stats{grid-template-columns:repeat(3,minmax(0,230px))}}
 @media (min-width:1100px){.list{grid-template-columns:1fr 1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -107,6 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
       <button class="tab" role="tab" data-v="paid" aria-selected="false" onclick="setView('paid')">Paid<small id="tPaid"></small></button>
       <button class="tab" role="tab" data-v="pickup" aria-selected="false" onclick="setView('pickup')">Pickup<small id="tPickup"></small></button>
     </div>
+    <button type="button" class="addpaper" onclick="paperOpen()">+ Add a paper order form</button>
     <div class="find"><input type="search" id="q" placeholder="Search a name or order number" oninput="draw()" aria-label="Search orders"></div>
     <div class="upd"><span id="upd"></span><button type="button" class="refresh" onclick="load(true)">Refresh</button></div>
   </div></div>
@@ -114,6 +145,24 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 </div>
 
 <div class="wrap" id="gate"><div class="msg"><h2>Loading orders…</h2></div></div>
+<dialog class="po" id="po" aria-labelledby="poT"><form id="poF" onsubmit="paperSave(event)">
+  <div id="poBody">
+  <h2 id="poT">Add a paper order</h2>
+  <p class="sub">Copy what is written on the form. One box for each kind of shirt.</p>
+  <div id="poLines"></div>
+  <button type="button" class="more" onclick="paperLine()">+ Another kind of shirt</button>
+  <h3>Buyer</h3>
+  <div class="two"><label>Name<input type="text" id="poName" autocomplete="off" required></label><label>Phone<input type="tel" id="poPhone" autocomplete="off" required></label></div>
+  <label class="one">Email (optional, sends a receipt)<input type="text" id="poEmail" inputmode="email" autocomplete="off"></label>
+  <div class="two"><label>Paid with<select id="poPay"></select></label><label>Donation (optional)<input type="number" id="poGift" min="0" step="1" inputmode="numeric" placeholder="$0" oninput="paperTotal()"></label></div>
+  <label class="one">Note<input type="text" id="poNote" autocomplete="off"></label>
+  <label class="chk"><input type="checkbox" id="poPaid" checked> Money is in hand. Mark it paid now.</label>
+  <div class="potot"><span>Order total</span><b id="poTot">$0</b></div>
+  <div class="err" id="poErr"></div>
+  <div class="pobtns"><button type="button" class="ghost" onclick="paperClose()">Cancel</button><button type="submit" class="big" id="poGo">Add order</button></div>
+  </div>
+  <div id="poDone" hidden></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -221,6 +270,68 @@ function ready(b, btn) {
     const now = Date.now(); ORDERS.forEach(o => { if (o.batch === b && !o.ready) o.ready = now; });
     draw(); toast('Batch ' + b + ': ' + r.sent + (r.sent === 1 ? ' buyer' : ' buyers') + ' emailed.');
   }).catch(e => { btn.disabled = false; draw(); if (err) err.textContent = e.message || 'That did not send. Try again.'; });
+}
+
+let CFG = null;
+const isYouth = sz => /^Y/.test(sz);
+const upc = sz => CFG.upcharges ? (CFG.upcharges[sz] || 0) : (CFG.bigSizes && CFG.bigSizes.includes(sz) ? CFG.bigUpcharge : 0);
+const youthOk = c => !CFG.youthColors || CFG.youthColors.includes(c);
+const opts = (list, val) => list.map(x => `<option value="${esc(x[0])}"${x[0] === val ? ' selected' : ''}>${esc(x[1])}</option>`).join('');
+function getCfg() { return CFG ? Promise.resolve(CFG) : fetch(API + '?api=config', { credentials: 'omit' }).then(r => r.json()).then(d => { if (!d.cfg) throw new Error(); return (CFG = d.cfg); }); }
+function paperOpen() {
+  getCfg().then(() => {
+    $('poBody').hidden = false; $('poDone').hidden = true; $('poF').reset(); $('poErr').textContent = '';
+    $('poLines').innerHTML = ''; paperLine();
+    $('poPay').innerHTML = opts(CFG.payments.map(p => [p.name, p.name]), (CFG.payments.find(p => /cash/i.test(p.name) && /check/i.test(p.name)) || CFG.payments[0]).name);
+    $('poNote').value = 'Paper form'; $('poPaid').checked = true; $('poGo').disabled = false; $('poGo').textContent = 'Add order';
+    paperTotal(); if (!$('po').open) $('po').showModal();
+  }).catch(() => toast('Could not load the shirt list. Check your connection.'));
+}
+function paperClose() { $('po').close(); }
+function paperLine() {
+  const d = document.createElement('div'); d.className = 'pl';
+  d.innerHTML = `<label>Design<select data-k="design">${opts(CFG.designs.map(x => [x.id, x.name]))}</select></label>
+    <label>Style<select data-k="garment">${opts(CFG.garments.map(x => [x.id, x.name + ' $' + x.price]))}</select></label>
+    <label>Color<select data-k="color">${opts(CFG.colors.map(x => [x.id, x.name]))}</select></label>
+    <label>Size<select data-k="size"><option value="">Pick a size</option>${opts(CFG.sizes.map(z => [z, (isYouth(z) ? 'Youth ' + z.slice(1) : 'Adult ' + z) + (upc(z) ? ' (+$' + upc(z) + ')' : '')]))}</select></label>
+    <div class="row4"><label>How many<input type="number" class="qty" data-k="qty" min="1" max="25" value="1" inputmode="numeric"></label><span class="lt"></span><button type="button" class="rm" onclick="this.closest('.pl').remove();paperTotal()">Remove</button></div>`;
+  d.addEventListener('input', paperTotal); d.addEventListener('change', paperTotal);
+  $('poLines').appendChild(d); paperTotal();
+}
+function paperItems() {
+  return [...document.querySelectorAll('#poLines .pl')].map(el => { const o = {}; el.querySelectorAll('[data-k]').forEach(f => o[f.dataset.k] = f.value); o.qty = Math.max(1, Math.min(25, parseInt(o.qty, 10) || 1)); o.el = el; return o; });
+}
+function paperTotal() {
+  if (!CFG) return 0; let t = 0;
+  paperItems().forEach(i => {
+    const g = CFG.garments.find(x => x.id === i.garment), lt = i.el.querySelector('.lt');
+    if (i.size && isYouth(i.size) && !youthOk(i.color)) { lt.textContent = 'Youth only in ' + (CFG.youthColors || []).map(c => (CFG.colors.find(x => x.id === c) || {}).name).join(' or '); return; }
+    const v = i.size && g ? (g.price + upc(i.size)) * i.qty : 0; t += v; lt.textContent = v ? money(v) : '';
+  });
+  const gift = Math.max(0, Math.round(Number($('poGift').value) || 0)); t += t ? gift : 0;
+  $('poTot').textContent = money(t); return t;
+}
+function paperSave(ev) {
+  ev.preventDefault();
+  const items = paperItems(), err = $('poErr'), b = $('poGo');
+  const bad = !items.length ? 'Add at least one shirt.' : items.some(i => !i.size) ? 'Pick a size for every shirt.' : items.some(i => isYouth(i.size) && !youthOk(i.color)) ? 'A youth size is in a color that only comes in adult sizes.' : !$('poName').value.trim() ? 'Enter the buyer’s name.' : !$('poPhone').value.trim() ? 'Enter the buyer’s phone number.' : '';
+  if (bad) { err.textContent = bad; return; }
+  err.textContent = ''; b.disabled = true; b.textContent = 'Adding…';
+  const paidNow = $('poPaid').checked;
+  const o = { name: $('poName').value.trim(), phone: $('poPhone').value.trim(), email: $('poEmail').value.trim(), notes: $('poNote').value.trim(), payment: $('poPay').value,
+    items: items.map(i => ({ design: i.design, garment: i.garment, color: i.color, size: i.size, qty: i.qty })), gift: Math.max(0, Math.round(Number($('poGift').value) || 0)) };
+  fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(o) }).then(r => r.json()).then(d => {
+    if (!d.ok) throw new Error(d.error || 'That order did not save.');
+    const r = d.result;
+    return (paidNow ? post({ action: 'payMark', id: r.id, paid: true }).then(m => ({ r, m })).catch(() => ({ r, m: null, payFail: true })) : Promise.resolve({ r, m: null }));
+  }).then(({ r, m, payFail }) => {
+    $('poBody').hidden = true; $('poDone').hidden = false;
+    $('poDone').innerHTML = `<div class="done"><h2>Order added</h2><p>Write this on the paper form:</p><div class="no">${esc(r.id)}</div>
+      <p><b>${esc(o.name)}</b> · ${money(r.total)}</p>
+      <p>${payFail ? '<b>It did not get marked paid.</b> Find it under Not paid and tap Mark paid.' : paidNow ? '✓ Marked paid' + (m && m.emailed ? ' and a receipt was emailed.' : '.') : 'It is under Not paid until the money comes in.'}</p>
+      <div class="pobtns"><button type="button" class="ghost" onclick="paperClose()">Done</button><button type="button" class="big" onclick="paperOpen()">Add another form</button></div></div>`;
+    load();
+  }).catch(e => { b.disabled = false; b.textContent = 'Add order'; err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
 }
 
 load();
