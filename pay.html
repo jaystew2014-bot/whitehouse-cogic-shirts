@@ -84,6 +84,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .addpaper{display:block;width:100%;min-height:50px;margin-top:10px;border:2px dashed var(--maroon);border-radius:12px;background:var(--paper);color:var(--maroon);font-weight:700;font-size:17px}
 .addpaper:hover{background:#fff}
+.editbtn{display:block;margin:10px 0 0;border:0;background:none;padding:4px 0;color:var(--soft);text-decoration:underline;font-size:15px}
+.warn{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#FFF4D6;font-size:15px}
 dialog.po{width:min(640px,100vw);max-width:100vw;max-height:100dvh;margin:auto;border:0;border-radius:18px;padding:0;background:var(--paper);color:var(--ink)}
 dialog.po::backdrop{background:rgba(42,20,10,.55)}
 .po form{display:block;padding:18px 18px 20px}
@@ -103,6 +105,7 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
 .two>*,.po .one{margin-top:8px}
 .chk{display:flex!important;align-items:center;gap:10px;margin-top:14px;font-size:17px!important;color:var(--ink)!important}
 .chk input{width:24px;height:24px;accent-color:var(--green-d)}
+.chk[hidden]{display:none!important}
 .potot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .potot b{font:400 32px/1 var(--display);color:var(--maroon)}
 .pobtns{display:flex;gap:10px;margin-top:14px}
@@ -148,7 +151,8 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
 <dialog class="po" id="po" aria-labelledby="poT"><form id="poF" onsubmit="paperSave(event)">
   <div id="poBody">
   <h2 id="poT">Add a paper order</h2>
-  <p class="sub">Copy what is written on the form. One box for each kind of shirt.</p>
+  <p class="sub" id="poSub">Copy what is written on the form. One box for each kind of shirt.</p>
+  <p class="warn" id="poWarn" hidden></p>
   <div id="poLines"></div>
   <button type="button" class="more" onclick="paperLine()">+ Another kind of shirt</button>
   <h3>Buyer</h3>
@@ -156,7 +160,7 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
   <label class="one">Email (optional, sends a receipt)<input type="text" id="poEmail" inputmode="email" autocomplete="off"></label>
   <div class="two"><label>Paid with<select id="poPay"></select></label><label>Donation (optional)<input type="number" id="poGift" min="0" step="1" inputmode="numeric" placeholder="$0" oninput="paperTotal()"></label></div>
   <label class="one">Note<input type="text" id="poNote" autocomplete="off"></label>
-  <label class="chk"><input type="checkbox" id="poPaid" checked> Money is in hand. Mark it paid now.</label>
+  <label class="chk" id="poPaidRow"><input type="checkbox" id="poPaid" checked> Money is in hand. Mark it paid now.</label>
   <div class="potot"><span>Order total</span><b id="poTot">$0</b></div>
   <div class="err" id="poErr"></div>
   <div class="pobtns"><button type="button" class="ghost" onclick="paperClose()">Cancel</button><button type="submit" class="big" id="poGo">Add order</button></div>
@@ -231,6 +235,7 @@ function card(o) {
     ${flags.length ? `<div class="flag">${flags.join(' · ')}</div>` : ''}
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
+    <button type="button" class="editbtn" onclick="paperOpen('${esc(o.id)}')">Edit this order</button>
   </article>`;
 }
 
@@ -278,23 +283,45 @@ const upc = sz => CFG.upcharges ? (CFG.upcharges[sz] || 0) : (CFG.bigSizes && CF
 const youthOk = c => !CFG.youthColors || CFG.youthColors.includes(c);
 const opts = (list, val) => list.map(x => `<option value="${esc(x[0])}"${x[0] === val ? ' selected' : ''}>${esc(x[1])}</option>`).join('');
 function getCfg() { return CFG ? Promise.resolve(CFG) : fetch(API + '?api=config', { credentials: 'omit' }).then(r => r.json()).then(d => { if (!d.cfg) throw new Error(); return (CFG = d.cfg); }); }
-function paperOpen() {
+let EDIT = null;
+const idOf = (list, name) => (list.find(x => x.name === name) || {}).id;
+function paperOpen(editId) {
   getCfg().then(() => {
+    EDIT = typeof editId === 'string' ? ORDERS.find(o => o.id === editId) || null : null;
     $('poBody').hidden = false; $('poDone').hidden = true; $('poF').reset(); $('poErr').textContent = '';
-    $('poLines').innerHTML = ''; paperLine();
+    $('poLines').innerHTML = '';
     $('poPay').innerHTML = opts(CFG.payments.map(p => [p.name, p.name]), (CFG.payments.find(p => /cash/i.test(p.name) && /check/i.test(p.name)) || CFG.payments[0]).name);
-    $('poNote').value = 'Paper form'; $('poPaid').checked = true; $('poGo').disabled = false; $('poGo').textContent = 'Add order';
+    $('poPaidRow').hidden = !!EDIT; $('poGo').disabled = false;
+    const w = $('poWarn'); w.hidden = true;
+    if (EDIT) {
+      $('poT').textContent = 'Edit order ' + EDIT.id;
+      $('poSub').textContent = 'Change anything, then tap Save changes. The order number stays the same.';
+      EDIT.items.forEach(i => paperLine({ design: idOf(CFG.designs, i.design), garment: idOf(CFG.garments, i.item), color: idOf(CFG.colors, i.color), size: String(i.size), qty: i.qty }));
+      $('poName').value = EDIT.name || ''; $('poPhone').value = EDIT.phone || '';
+      $('poEmail').value = ''; $('poEmail').placeholder = EDIT.hasEmail ? 'Leave blank to keep the email on file' : '';
+      if (CFG.payments.some(p => p.name === EDIT.payment)) $('poPay').value = EDIT.payment;
+      $('poGift').value = EDIT.gift || ''; $('poNote').value = EDIT.notes || '';
+      if (EDIT.made || EDIT.batch) { w.textContent = 'Amy already ' + (EDIT.made ? 'made' : 'has') + ' these shirts. You can fix the name, phone, payment or note, but talk to Amy before changing shirts.'; w.hidden = false; }
+      else if (EDIT.paid) { w.textContent = 'This order is already paid. If the total goes up, the page will tell you how much more they owe.'; w.hidden = false; }
+      $('poGo').textContent = 'Save changes';
+    } else {
+      $('poT').textContent = 'Add a paper order';
+      $('poSub').textContent = 'Copy what is written on the form. One box for each kind of shirt.';
+      $('poEmail').placeholder = ''; paperLine();
+      $('poNote').value = 'Paper form'; $('poPaid').checked = true; $('poGo').textContent = 'Add order';
+    }
     paperTotal(); if (!$('po').open) $('po').showModal();
   }).catch(() => toast('Could not load the shirt list. Check your connection.'));
 }
 function paperClose() { $('po').close(); }
-function paperLine() {
+function paperLine(pre) {
   const d = document.createElement('div'); d.className = 'pl';
   d.innerHTML = `<label>Design<select data-k="design">${opts(CFG.designs.map(x => [x.id, x.name]))}</select></label>
     <label>Style<select data-k="garment">${opts(CFG.garments.map(x => [x.id, x.name + ' $' + x.price]))}</select></label>
     <label>Color<select data-k="color">${opts(CFG.colors.map(x => [x.id, x.name]))}</select></label>
     <label>Size<select data-k="size"><option value="">Pick a size</option>${opts(CFG.sizes.map(z => [z, (isYouth(z) ? 'Youth ' + z.slice(1) : 'Adult ' + z) + (upc(z) ? ' (+$' + upc(z) + ')' : '')]))}</select></label>
     <div class="row4"><label>How many<input type="number" class="qty" data-k="qty" min="1" max="25" value="1" inputmode="numeric"></label><span class="lt"></span><button type="button" class="rm" onclick="this.closest('.pl').remove();paperTotal()">Remove</button></div>`;
+  if (pre && typeof pre === 'object') d.querySelectorAll('[data-k]').forEach(f => { if (pre[f.dataset.k] != null && pre[f.dataset.k] !== undefined) f.value = pre[f.dataset.k]; });
   d.addEventListener('input', paperTotal); d.addEventListener('change', paperTotal);
   $('poLines').appendChild(d); paperTotal();
 }
@@ -316,7 +343,8 @@ function paperSave(ev) {
   const items = paperItems(), err = $('poErr'), b = $('poGo');
   const bad = !items.length ? 'Add at least one shirt.' : items.some(i => !i.size) ? 'Pick a size for every shirt.' : items.some(i => isYouth(i.size) && !youthOk(i.color)) ? 'A youth size is in a color that only comes in adult sizes.' : !$('poName').value.trim() ? 'Enter the buyer’s name.' : !$('poPhone').value.trim() ? 'Enter the buyer’s phone number.' : '';
   if (bad) { err.textContent = bad; return; }
-  err.textContent = ''; b.disabled = true; b.textContent = 'Adding…';
+  err.textContent = ''; b.disabled = true; b.textContent = EDIT ? 'Saving…' : 'Adding…';
+  if (EDIT) return paperSaveEdit(items);
   const paidNow = $('poPaid').checked;
   const o = { name: $('poName').value.trim(), phone: $('poPhone').value.trim(), email: $('poEmail').value.trim(), notes: $('poNote').value.trim(), payment: $('poPay').value,
     items: items.map(i => ({ design: i.design, garment: i.garment, color: i.color, size: i.size, qty: i.qty })), gift: Math.max(0, Math.round(Number($('poGift').value) || 0)) };
@@ -332,6 +360,20 @@ function paperSave(ev) {
       <div class="pobtns"><button type="button" class="ghost" onclick="paperClose()">Done</button><button type="button" class="big" onclick="paperOpen()">Add another form</button></div></div>`;
     load();
   }).catch(e => { b.disabled = false; b.textContent = 'Add order'; err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
+}
+function paperSaveEdit(items) {
+  const err = $('poErr'), b = $('poGo'), em = $('poEmail').value.trim();
+  const body = { action: 'payEdit', id: EDIT.id, name: $('poName').value.trim(), phone: $('poPhone').value.trim(), payment: $('poPay').value, notes: $('poNote').value.trim(),
+    gift: Math.max(0, Math.round(Number($('poGift').value) || 0)), items: items.map(i => ({ design: i.design, garment: i.garment, color: i.color, size: i.size, qty: i.qty })) };
+  if (em || !EDIT.hasEmail) body.email = em;
+  post(body).then(r => {
+    $('poBody').hidden = true; $('poDone').hidden = false;
+    const extra = r.owesMore ? `<p><b>They owe ${money(r.owesMore)} more.</b> A note was added to the order.</p>` : r.refund ? `<p><b>They paid ${money(r.refund)} too much.</b> Give that back or ask if they want it as a donation.</p>` : '';
+    $('poDone').innerHTML = `<div class="done"><h2>Changes saved</h2><div class="no">${esc(r.id)}</div>
+      <p>New total ${money(r.total)}${r.total !== r.oldTotal ? ' (was ' + money(r.oldTotal) + ')' : ''}</p>${extra}
+      <div class="pobtns"><button type="button" class="big" onclick="paperClose()">Done</button></div></div>`;
+    load();
+  }).catch(e => { b.disabled = false; b.textContent = 'Save changes'; err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
 }
 
 load();
