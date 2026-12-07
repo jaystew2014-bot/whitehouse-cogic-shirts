@@ -142,7 +142,21 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 .start.none{background:#EFE2D3;color:var(--ink)}
 .bcard .mx{border:0;padding:0;background:none;margin-top:6px}
 .owe{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:#EDF2E2;color:var(--green-d);font-weight:700}
-#slips{display:none}
+#slips,#labels{display:none}
+.paycard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
+.paycard h3{margin:0 0 8px;font:400 24px/1.2 var(--display)}
+.paynums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paynums div{background:#F7EEE4;border-radius:12px;padding:8px 10px}
+.paynums div.now{background:var(--maroon);color:#fff}
+.paynums b{display:block;font:400 24px/1.1 var(--display)}
+.paynums span{font-size:13px;line-height:1.2;display:block}
+.paylist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.paylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.paylist button{border:0;background:none;color:var(--maroon);font-weight:700;text-decoration:underline;padding:4px 0;font-size:15px;white-space:nowrap}
+.payhint{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.shot{position:fixed;inset:0;z-index:9;background:rgba(30,12,6,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+.shot img{max-width:100%;max-height:88vh;border-radius:10px;background:#fff}
+.shot button{position:absolute;top:14px;right:14px;min-height:44px;border:0;border-radius:99px;padding:0 16px;font-weight:700;background:var(--bg);color:var(--choc)}
 @media print{
   body.slipmode #app,body.slipmode .top,body.slipmode #gate,body.slipmode .toast{display:none!important}
   body.slipmode #slips{display:grid!important;grid-template-columns:1fr 1fr;gap:0}
@@ -155,6 +169,14 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
   .slip li:before{content:'\2610  ';font-size:16px}
   .slip .sn{margin-top:8px;font-style:italic}
   .slip .sf{margin-top:10px;font-size:11px;color:#555}
+  .slip .ink,.lbl .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
+  body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
+  body.labelmode #labels{display:grid!important;grid-template-columns:3.6in 3.6in;grid-auto-rows:1.9in;gap:0;justify-content:center}
+  .lbl{border:1.5px dashed #555;padding:10px 14px;break-inside:avoid;overflow:hidden;display:flex;flex-direction:column}
+  .lbl .ln{font:400 26px/1.05 var(--display);word-break:break-word}
+  .lbl .li{font-size:13px;font-weight:700;margin-top:3px}
+  .lbl .lx{font-size:12px;margin-top:4px;line-height:1.3}
+  .lbl .ink{margin-top:auto}
 }
 @media print{
   body{background:#fff;font-size:12px}
@@ -209,7 +231,9 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 
 <div class="wrap" id="gate"><div class="msg"><h2>Loading orders…</h2></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="shot" id="shot" hidden onclick="if(event.target===this)this.hidden=true"><img id="shotImg" alt="Payment screenshot"><button type="button" onclick="$('shot').hidden=true">Close</button></div>
 <div id="slips"></div>
+<div id="labels"></div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwChjtAqh2tMSnl8ql0o_8FHQ-iBNXX91VmNLPBzDpZ0abSyrkkub4FC30XCs8IAXvy/exec';
@@ -217,7 +241,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const SEEN = 'wcogic-printer-seen';
-let CFG = null, IMG = {}, ORDERS = [], VIEW = 'todo', seenAt = 0, timer;
+let CFG = null, IMG = {}, ORDERS = [], VIEW = 'todo', seenAt = 0, timer, AMY = null;
 try { seenAt = Number(localStorage.getItem(SEEN)) || 0; } catch (e) {}
 
 const post = body => fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(Object.assign({ key: KEY }, body)) })
@@ -246,6 +270,7 @@ function gate(title, text) {
 function load(manual) {
   if (!KEY) return gate('This link is missing its key', 'Ask Jaylon Stewart to send you the printer link again.');
   const cfg = CFG ? Promise.resolve() : fetch(API + '?api=config', { credentials: 'omit' }).then(r => r.json()).then(d => { CFG = d.cfg; IMG = d.img; }).catch(() => {});
+  post({ action: 'printerAmyList' }).then(a => { AMY = a; if (VIEW === 'batches') draw(); }).catch(() => {});
   return cfg.then(() => post({ action: 'printerQueue' })).then(r => {
     ORDERS = r.orders;
     $('foot').textContent = 'Order deadline: ' + r.deadline + '. Questions? Contact Jaylon Stewart.';
@@ -370,7 +395,7 @@ function drawBatches() {
     ? `<div class="start"><h3>Start Batch ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''} At your prices these come to <b>${usd(owed(waiting))}</b>.</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Batch ' + next : 'Start Batch ' + next + ' with these orders'}</button><div class="err"></div></div>`
     : `<div class="start none"><h3>No paid orders waiting</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. They join a batch once paid.' : 'New paid orders will show up here, ready for the next batch.'}</p></div>`;
   const bs = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].sort((a, b) => b - a);
-  $('list').innerHTML = top + bs.map(b => {
+  $('list').innerHTML = payCard() + top + bs.map(b => {
     const os = ORDERS.filter(o => o.batch === b), left = os.filter(o => !o.made), n = os.reduce((s, o) => s + count(o), 0);
     const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
     return `<section class="bcard"><h3>Batch ${b}</h3>
@@ -378,10 +403,26 @@ function drawBatches() {
       <div class="owe">Owed to you for this batch: ${usd(owed(os))}</div>
       <div>${os.map(o => esc(o.id) + ' ' + esc(o.name)).join(' · ')}</div>
       ${matrix('Shirts in this batch', 'Blank shirts to get for Batch ' + b + '.', rows)}
-      <div class="btns"><button type="button" class="btn-alt" onclick="slips(${b})">Print packing slips</button>
+      <div class="btns"><button type="button" class="btn-alt" onclick="slips(${b})">Print packing slips</button><button type="button" class="btn-alt" onclick="labels(${b})">Print bag labels</button>
       ${left.length ? `<button type="button" class="btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again to complete ' + left.length + (left.length === 1 ? ' order' : ' orders') : 'Mark whole batch completed'}</button>` : ''}</div>
       <div class="err"></div></section>`;
   }).join('');
+}
+function payCard() {
+  const earned = owed(ORDERS.filter(o => o.batch)), coming = owed(ORDERS.filter(o => o.paid && !o.batch));
+  if (!AMY) return `<section class="paycard"><h3>Your pay</h3><p class="payhint">Loading what has been paid to you…</p></section>`;
+  const now = Math.max(0, earned - AMY.paid);
+  const day = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return `<section class="paycard"><h3>Your pay</h3>
+    <div class="paynums"><div><b>${usd(earned)}</b><span>for shirts in your batches</span></div><div><b>${usd(AMY.paid)}</b><span>paid to you so far</span></div><div class="now"><b>${usd(now)}</b><span>still owed to you</span></div></div>
+    ${coming ? `<p class="payhint">${usd(coming)} more is coming from paid orders that are not in a batch yet.</p>` : ''}
+    ${AMY.payments.length ? `<ul class="paylist">${AMY.payments.map(p => `<li><span>${esc(day(p.date))} · <b>${usd(p.amount)}</b> · ${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</span>${p.hasImg ? `<button type="button" onclick="showShot('${esc(p.id)}',this)">See screenshot</button>` : ''}</li>`).join('')}</ul>` : '<p class="payhint">No payments recorded yet. Jaylon Stewart records each payment with a screenshot.</p>'}
+  </section>`;
+}
+function showShot(id, btn) {
+  const was = btn.textContent; btn.textContent = 'Loading…'; btn.disabled = true;
+  post({ action: 'amyImg', id }).then(r => { $('shotImg').src = r.img; $('shot').hidden = false; })
+    .catch(e => toast(e.message || 'Could not load the screenshot.')).finally(() => { btn.textContent = was; btn.disabled = false; });
 }
 function startBatch(btn) {
   if (armed !== 'new') { armed = 'new'; draw(); return; }
@@ -403,11 +444,19 @@ function slips(b) {
   const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
   $('slips').innerHTML = os.map(o => `<div class="slip"><div class="sb">Whitehouse COGIC Shirt Sale · Batch ${b}</div><div class="sid">${esc(o.id)}</div><div class="sname">${esc(o.name)}</div>
     <ul>${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<li>${it.qty} × ${esc(it.design)} ${esc(it.item)}, ${esc(it.color)}, ${esc(sizeName(it.size))}</li>`).join('')}</ul>
-    ${o.notes ? `<div class="sn">Note: ${esc(o.notes)}</div>` : ''}<div class="sf">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · Thank you for supporting our Media Ministry!</div></div>`).join('');
+    ${o.notes ? `<div class="sn">Note: ${esc(o.notes)}</div>` : ''}<div class="sf">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · Thank you for supporting our Media Ministry!</div><div class="ink">Proudly printed by Ink &amp; Thread Collective · inkandthreadcollection@gmail.com</div></div>`).join('');
   document.body.classList.add('slipmode');
   window.print();
 }
-window.addEventListener('afterprint', () => document.body.classList.remove('slipmode'));
+function labels(b) {
+  const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
+  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · Batch ${b} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
+    <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join(' · ')}</div>
+    <div class="ink">Proudly printed by Ink &amp; Thread Collective · inkandthreadcollection@gmail.com</div></div>`).join('');
+  document.body.classList.add('labelmode');
+  window.print();
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('slipmode', 'labelmode'));
 
 function mark(id, made, btn) {
   const cardEl = $('o-' + id), err = cardEl && cardEl.querySelector('.err');
