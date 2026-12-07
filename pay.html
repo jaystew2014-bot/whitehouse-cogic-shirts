@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .stat.media em{color:#F4C9B5}
 .stat em:empty{display:none}
 .bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#EFE2D3;border-radius:12px;padding:4px}
 .tab{border:0;border-radius:9px;background:none;padding:10px 4px;font-weight:700;font-size:15px;line-height:1.2}
 .tab[aria-selected=true]{background:var(--choc);color:var(--bg)}
 .tab small{display:block;font-weight:400;font-size:13px;opacity:.8}
@@ -95,6 +95,31 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .addpaper{display:block;width:100%;min-height:50px;margin-top:10px;border:2px dashed var(--maroon);border-radius:12px;background:var(--paper);color:var(--maroon);font-weight:700;font-size:17px}
 .addpaper:hover{background:#fff}
 .editbtn{display:block;margin:10px 0 0;border:0;background:none;padding:4px 0;color:var(--soft);text-decoration:underline;font-size:15px}
+.tools{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+.tools .editbtn{margin:0}
+.editbtn.cancel{color:var(--maroon)}
+.editbtn.cancel.sure{background:var(--maroon);color:#fff;text-decoration:none;border-radius:8px;padding:6px 12px;font-weight:700}
+.amycard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
+.amycard h3{margin:0 0 8px;font:400 24px/1.2 var(--display)}
+.amynums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.amynums div{background:#F7EEE4;border-radius:12px;padding:8px 10px}
+.amynums div.now{background:var(--maroon);color:#fff}
+.amynums b{display:block;font:400 24px/1.1 var(--display)}
+.amynums span{font-size:13px;line-height:1.2;display:block}
+.amyform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.amyform label{display:block;font-size:14px;font-weight:700;color:var(--soft)}
+.amyform input,.amyform select{display:block;width:100%;min-height:46px;margin-top:3px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+.amyform input[type=file]{padding:10px}
+.amyform .full{grid-column:1/-1}
+.amyform .big{grid-column:1/-1}
+.amyprev{max-width:120px;max-height:160px;border-radius:8px;margin-top:6px;display:block}
+.paylist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.paylist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.paylist button{border:0;background:none;color:var(--maroon);font-weight:700;text-decoration:underline;padding:4px 0;font-size:15px;white-space:nowrap}
+.payhint{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.shot{position:fixed;inset:0;z-index:9;background:rgba(30,12,6,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+.shot img{max-width:100%;max-height:88vh;border-radius:10px;background:#fff}
+.shot button{position:absolute;top:14px;right:14px;min-height:44px;border:0;border-radius:99px;padding:0 16px;font-weight:700;background:var(--bg);color:var(--choc)}
 .warn{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#FFF4D6;font-size:15px}
 dialog.po{width:min(640px,100vw);max-width:100vw;max-height:100dvh;margin:auto;border:0;border-radius:18px;padding:0;background:var(--paper);color:var(--ink)}
 dialog.po::backdrop{background:rgba(42,20,10,.55)}
@@ -142,7 +167,7 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
       <div class="stat owed"><b id="sOwed">$0</b><span>still owed</span></div>
       <div class="stat"><b id="sIn">$0</b><span>collected</span></div>
       <div class="stat"><b id="sGift">$0</b><span>in donations</span></div>
-      <div class="stat amy"><b id="sAmy">$0</b><span>owed to Amy, all orders</span><em id="sAmyN"></em></div>
+      <div class="stat amy"><b id="sAmy">$0</b><span>still owed to Amy, all orders</span><em id="sAmyN"></em></div>
       <div class="stat media"><b id="sMedia">$0</b><span>for the Media Ministry, all orders</span><em id="sMediaN"></em></div>
     </div>
   </div>
@@ -151,6 +176,7 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
       <button class="tab" role="tab" data-v="unpaid" aria-selected="true" onclick="setView('unpaid')">Not paid<small id="tUnpaid"></small></button>
       <button class="tab" role="tab" data-v="paid" aria-selected="false" onclick="setView('paid')">Paid<small id="tPaid"></small></button>
       <button class="tab" role="tab" data-v="pickup" aria-selected="false" onclick="setView('pickup')">Pickup<small id="tPickup"></small></button>
+      <button class="tab" role="tab" data-v="amy" aria-selected="false" onclick="setView('amy')">Pay Amy<small id="tAmy"></small></button>
     </div>
     <button type="button" class="addpaper" onclick="paperOpen()">+ Add a paper order form</button>
     <div class="find"><input type="search" id="q" placeholder="Search a name or order number" oninput="draw()" aria-label="Search orders"></div>
@@ -180,6 +206,7 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
   <div id="poDone" hidden></div>
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="shot" id="shot" hidden onclick="if(event.target===this)this.hidden=true"><img id="shotImg" alt="Payment screenshot"><button type="button" onclick="$('shot').hidden=true">Close</button></div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwChjtAqh2tMSnl8ql0o_8FHQ-iBNXX91VmNLPBzDpZ0abSyrkkub4FC30XCs8IAXvy/exec';
@@ -209,7 +236,7 @@ function load(manual) {
     else $('upd').textContent = 'Could not update. Check your connection.';
   });
 }
-function setView(v) { VIEW = v; armed = null; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v)); draw(); }
+function setView(v) { VIEW = v; amyForce = true; armed = null; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v)); draw(); }
 
 function draw() {
   const q = ($('q').value || '').trim().toLowerCase();
@@ -223,12 +250,15 @@ function draw() {
   const cost = o => o.items.reduce((t, i) => t + (i.cost || 0), 0), un = ORDERS.filter(o => !o.paid);
   const amyAll = ORDERS.reduce((s, o) => s + cost(o), 0), amyUn = un.reduce((s, o) => s + cost(o), 0);
   const medAll = ORDERS.reduce((s, o) => s + o.total, 0) - amyAll, medUn = un.reduce((s, o) => s + o.total - cost(o), 0);
-  $('sAmy').textContent = money(amyAll); $('sAmyN').textContent = amyUn ? money(amyUn) + ' of it is from unpaid orders' : '';
+  const toAmy = AMY ? AMY.paid : 0;
+  $('sAmy').textContent = money(Math.max(0, amyAll - toAmy)); $('sAmyN').textContent = [toAmy ? 'after ' + money(toAmy) + ' paid to her' : '', amyUn ? money(amyUn) + ' is from unpaid orders' : ''].filter(Boolean).join(' · ');
   $('sMedia').textContent = money(medAll); $('sMediaN').textContent = medUn ? money(medUn) + ' not in hand yet' : '';
   $('tUnpaid').textContent = unpaid.length + (unpaid.length === 1 ? ' order' : ' orders');
   $('tPaid').textContent = paid.length + (paid.length === 1 ? ' order' : ' orders');
   $('tPickup').textContent = batches.length + (batches.length === 1 ? ' batch' : ' batches');
+  if (AMY) $('tAmy').textContent = money(Math.max(0, ORDERS.filter(o => o.batch).reduce((s, o) => s + o.items.reduce((t, i) => t + (i.cost || 0), 0), 0) - AMY.paid)) + ' owed';
   if (VIEW === 'pickup') return drawPickup(batches);
+  if (VIEW === 'amy') return drawAmy();
   const rows = VIEW === 'unpaid' ? unpaid : paid;
   $('list').innerHTML = rows.length ? rows.map(card).join('') : (VIEW === 'unpaid'
     ? `<div class="empty"><b>${q ? 'No match' : 'Everyone has paid'}</b>${q ? 'No unpaid order has that name or number.' : 'New unpaid orders will show up here.'}</div>`
@@ -252,7 +282,7 @@ function card(o) {
     ${flags.length ? `<div class="flag">${flags.join(' · ')}</div>` : ''}
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
-    <button type="button" class="editbtn" onclick="paperOpen('${esc(o.id)}')">Edit this order</button>
+    <div class="tools"><button type="button" class="editbtn" onclick="paperOpen('${esc(o.id)}')">Edit this order</button>${o.made || o.batch ? '' : `<button type="button" class="editbtn cancel${cancelArm === o.id ? ' sure' : ''}" onclick="cancelOrder('${esc(o.id)}',this)">${cancelArm === o.id ? 'Tap again to cancel ' + esc(o.id) : 'Cancel order'}</button>`}</div>
   </article>`;
 }
 
@@ -392,8 +422,72 @@ function paperSaveEdit(items) {
     load();
   }).catch(e => { b.disabled = false; b.textContent = 'Save changes'; err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
 }
+let AMY = null, amyImgData = '';
+function loadAmy() { return post({ action: 'payAmyList' }).then(a => { AMY = a; draw(); }).catch(() => {}); }
+const costOf = os => os.reduce((s, o) => s + o.items.reduce((t, i) => t + (i.cost || 0), 0), 0);
+let amyForce = true;
+function drawAmy() {
+  const f = document.querySelector('.amyform');
+  if (f && !amyForce && (f.contains(document.activeElement) || amyImgData || $('apNote').value)) return;
+  amyForce = false;
+  const earned = costOf(ORDERS.filter(o => o.batch)), coming = costOf(ORDERS.filter(o => !o.batch)), paid = AMY ? AMY.paid : 0, now = Math.max(0, earned - paid);
+  const day = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('list').innerHTML = `<section class="amycard"><h3>Amy · Ink &amp; Thread Collective</h3>
+    <div class="amynums"><div><b>${money(earned)}</b><span>for shirts in her batches</span></div><div><b>${money(paid)}</b><span>you have paid her</span></div><div class="now"><b>${money(now)}</b><span>still owed to her now</span></div></div>
+    ${coming ? `<p class="payhint">${money(coming)} more will be owed once the other orders go into a batch${ORDERS.some(o => !o.paid) ? ' (some of it is from unpaid orders)' : ''}.</p>` : ''}
+    <form class="amyform" onsubmit="amySave(event)">
+      <label>Amount paid<input type="number" id="apAmt" min="1" step="0.01" inputmode="decimal" value="${now || ''}" required></label>
+      <label>Date<input type="date" id="apDate" value="${today}" required></label>
+      <label>Paid with<select id="apHow"><option>Venmo</option><option>Cash App</option><option>Zelle</option><option>PayPal</option><option>Cash</option><option>Check</option></select></label>
+      <label>Note (optional)<input type="text" id="apNote" placeholder="Batch 1"></label>
+      <label class="full">Screenshot of the payment<input type="file" id="apShot" accept="image/*" onchange="amyPick(this)"><img id="apPrev" class="amyprev" hidden alt=""></label>
+      <button type="submit" class="big" id="apGo">Save payment to Amy</button>
+      <div class="err full" id="apErr"></div>
+    </form>
+    <p class="payhint">Amy sees these totals and your screenshots on her printer page.</p>
+    ${AMY && AMY.payments.length ? `<ul class="paylist">${AMY.payments.map(p => `<li><span>${esc(day(p.date))} · <b>${money(p.amount)}</b> · ${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</span><span>${p.hasImg ? `<button type="button" onclick="amyShot('${esc(p.id)}',this)">Screenshot</button> ` : ''}<button type="button" onclick="amyDel('${esc(p.id)}',this)">${amyArm === p.id ? 'Tap again to remove' : 'Remove'}</button></span></li>`).join('')}</ul>` : `<p class="payhint">${AMY ? 'No payments to Amy yet.' : 'Loading payments…'}</p>`}
+  </section>`;
+}
+function amyPick(inp) {
+  amyImgData = ''; const f = inp.files && inp.files[0], pv = $('apPrev'); pv.hidden = true;
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); amyImgData = c.toDataURL('image/jpeg', 0.82); pv.src = amyImgData; pv.hidden = false; URL.revokeObjectURL(url); };
+  im.onerror = () => { $('apErr').textContent = 'That file did not open as a picture.'; };
+  im.src = url;
+}
+function amySave(ev) {
+  ev.preventDefault(); const b = $('apGo'), err = $('apErr'); err.textContent = '';
+  b.disabled = true; b.textContent = 'Saving…';
+  post({ action: 'payAmyAdd', amount: $('apAmt').value, date: $('apDate').value, method: $('apHow').value, note: $('apNote').value.trim(), image: amyImgData })
+    .then(a => { AMY = a; amyImgData = ''; amyForce = true; draw(); toast('Payment to Amy saved.'); })
+    .catch(e => { b.disabled = false; b.textContent = 'Save payment to Amy'; err.textContent = e.message || 'That did not save. Try again.'; });
+}
+let amyArm = null;
+function amyDel(id, btn) {
+  if (amyArm !== id) { amyArm = id; amyForce = true; draw(); return; }
+  amyArm = null; btn.disabled = true; btn.textContent = 'Removing…';
+  post({ action: 'payAmyDelete', id }).then(a => { AMY = a; amyForce = true; draw(); toast('Payment removed.'); }).catch(e => { amyForce = true; draw(); toast(e.message || 'Could not remove it.'); });
+}
+function amyShot(id, btn) {
+  const was = btn.textContent; btn.textContent = 'Loading…'; btn.disabled = true;
+  post({ action: 'amyImg', id }).then(r => { $('shotImg').src = r.img; $('shot').hidden = false; })
+    .catch(e => toast(e.message || 'Could not load the screenshot.')).finally(() => { btn.textContent = was; btn.disabled = false; });
+}
 
-load();
+let cancelArm = null;
+function cancelOrder(id, btn) {
+  if (cancelArm !== id) { cancelArm = id; draw(); clearTimeout(cancelOrder._t); cancelOrder._t = setTimeout(() => { cancelArm = null; draw(); }, 6000); return; }
+  cancelArm = null; btn.disabled = true; btn.textContent = 'Cancelling…';
+  const el = $('o-' + id), err = el && el.querySelector('.err');
+  post({ action: 'payCancel', id }).then(r => {
+    ORDERS = ORDERS.filter(o => o.id !== id); draw();
+    toast(id + ' cancelled.' + (r.paid ? ' It was paid: give back ' + money(r.total) + '.' : ''));
+  }).catch(e => { draw(); const el2 = $('o-' + id); if (el2) el2.querySelector('.err').textContent = e.message || 'That did not cancel. Try again.'; });
+}
+
+load(); loadAmy();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
