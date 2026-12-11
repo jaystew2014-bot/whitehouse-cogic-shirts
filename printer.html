@@ -143,6 +143,27 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 .bcard .mx{border:0;padding:0;background:none;margin-top:6px}
 .owe{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:#EDF2E2;color:var(--green-d);font-weight:700}
 #slips,#labels{display:none}
+body.simple #app .stats,body.simple #app .bar{display:none}
+.adv{display:block;width:100%;margin:18px 0 6px;min-height:48px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--soft);font-weight:700;font-size:16px}
+.back{border:0;background:none;color:var(--maroon);font-weight:700;text-decoration:underline;padding:8px 0;font-size:16px}
+.hi{grid-column:1/-1;margin:14px 0 0}
+.hi h2{margin:0;font:400 30px/1.1 var(--display)}
+.hi p{margin:4px 0 0;color:var(--soft)}
+.step{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
+.step h3{margin:0 0 6px;font:400 24px/1.2 var(--display)}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;font:700 16px/1 var(--body,inherit);margin-right:8px;vertical-align:3px}
+.step.go{background:var(--choc);color:var(--bg);border-color:var(--choc)}
+.step.go .num{background:var(--bg);color:var(--choc)}
+.step.go button{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--bg);color:var(--choc);font-weight:700;font-size:19px;margin-top:8px}
+.step.go button.sure{background:#F6E1E4;color:var(--maroon)}
+.step.calm{background:#EFE2D3}
+.step .big2{display:block;width:100%;min-height:58px;border-radius:12px;font-weight:700;font-size:19px;margin-top:8px}
+.step .twob{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.step .twob button{min-height:58px;border-radius:12px;font-weight:700;font-size:17px}
+.step .who{margin:8px 0 0;font-size:15px}
+.step .mx{border:0;padding:0;background:none;margin-top:6px}
+.mx h3:empty,.mx .why:empty{display:none}
+.roundhead{grid-column:1/-1;margin:18px 0 0;font:400 26px/1.1 var(--display);color:var(--maroon)}
 .paycard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
 .paycard h3{margin:0 0 8px;font:400 24px/1.2 var(--display)}
 .paynums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -200,7 +221,7 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
 <body>
 <header class="top"><div class="wrap">
   <h1>Shirt Printer</h1>
-  <p>Whitehouse COGIC Shirt Sale. New orders show up here by themselves. Tap <b>Completed</b> when an order is made.</p>
+  <p>Whitehouse COGIC Shirt Sale. New orders show up here by themselves.</p>
   <span class="due" id="due" hidden></span>
 </div></header>
 
@@ -213,9 +234,10 @@ footer{color:var(--soft);font-size:14px;padding:0 0 30px}
     </div>
   </div>
   <div class="bar"><div class="wrap">
+    <button type="button" class="back" onclick="setView('home')">← Back to the simple steps</button>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-v="todo" aria-selected="true" onclick="setView('todo')">To make<small id="tTodo"></small></button>
-      <button class="tab" role="tab" data-v="batches" aria-selected="false" onclick="setView('batches')">Batches<small id="tBatches"></small></button>
+      <button class="tab" role="tab" data-v="batches" aria-selected="false" onclick="setView('batches')">Rounds<small id="tBatches"></small></button>
       <button class="tab" role="tab" data-v="shirts" aria-selected="false" onclick="setView('shirts')">Shirt totals<small id="tShirts"></small></button>
       <button class="tab" role="tab" data-v="done" aria-selected="false" onclick="setView('done')">Completed<small id="tDone"></small></button>
     </div>
@@ -241,7 +263,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const SEEN = 'wcogic-printer-seen';
-let CFG = null, IMG = {}, ORDERS = [], VIEW = 'todo', seenAt = 0, timer, AMY = null;
+let CFG = null, IMG = {}, ORDERS = [], VIEW = 'home', seenAt = 0, timer, AMY = null;
 try { seenAt = Number(localStorage.getItem(SEEN)) || 0; } catch (e) {}
 
 const post = body => fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(Object.assign({ key: KEY }, body)) })
@@ -270,7 +292,7 @@ function gate(title, text) {
 function load(manual) {
   if (!KEY) return gate('This link is missing its key', 'Ask Jaylon Stewart to send you the printer link again.');
   const cfg = CFG ? Promise.resolve() : fetch(API + '?api=config', { credentials: 'omit' }).then(r => r.json()).then(d => { CFG = d.cfg; IMG = d.img; }).catch(() => {});
-  post({ action: 'printerAmyList' }).then(a => { AMY = a; if (VIEW === 'batches') draw(); }).catch(() => {});
+  post({ action: 'printerAmyList' }).then(a => { AMY = a; if (VIEW === 'batches' || VIEW === 'home') draw(); }).catch(() => {});
   return cfg.then(() => post({ action: 'printerQueue' })).then(r => {
     ORDERS = r.orders;
     $('foot').textContent = 'Order deadline: ' + r.deadline + '. Questions? Contact Jaylon Stewart.';
@@ -299,6 +321,7 @@ function setView(v) {
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
   draw();
   if (v === 'todo') markSeenSoon();
+  document.body.classList.toggle('simple', v === 'home'); window.scrollTo(0, 0);
 }
 function markSeenSoon() {
   // Keeps the "New" tag on screen for a moment, then remembers they were seen
@@ -320,6 +343,7 @@ function draw() {
   const nb = [...new Set(ORDERS.filter(o => o.batch && !o.made).map(o => o.batch))].length;
   $('tBatches').textContent = nb ? nb + ' open' : 'none open';
   const list = $('list');
+  if (VIEW === 'home') return drawHome();
   if (VIEW === 'shirts') return drawTotals(todo);
   if (VIEW === 'batches') return drawBatches();
   const rows = VIEW === 'todo' ? todo : done;
@@ -343,7 +367,7 @@ function card(o) {
     : `<button type="button" class="complete" onclick="mark('${esc(o.id)}',true,this)">Completed</button>`;
   return `<article class="card${o.made ? ' done' : ''}${isNew ? ' new' : ''}" id="o-${esc(o.id)}">
     <div class="head"><div><div class="num">${esc(o.id)}</div><div class="who">${esc(o.name)}</div><div class="when">${esc(when(o.time))} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div></div>
-      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.batch ? `<span class="tag batch">Batch ${o.batch}</span>` : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
+      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.batch ? `<span class="tag batch">Round ${o.batch}</span>` : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
     <ul class="items">${items}</ul>
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
@@ -392,21 +416,48 @@ function drawBatches() {
   const waiting = ORDERS.filter(o => o.paid && !o.made && !o.batch), unpaid = ORDERS.filter(o => !o.paid && !o.made && !o.batch);
   const next = ORDERS.reduce((m, o) => Math.max(m, o.batch || 0), 0) + 1, ws = waiting.reduce((s, o) => s + count(o), 0);
   const top = waiting.length
-    ? `<div class="start"><h3>Start Batch ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''} At your prices these come to <b>${usd(owed(waiting))}</b>.</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Batch ' + next : 'Start Batch ' + next + ' with these orders'}</button><div class="err"></div></div>`
-    : `<div class="start none"><h3>No paid orders waiting</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. They join a batch once paid.' : 'New paid orders will show up here, ready for the next batch.'}</p></div>`;
+    ? `<div class="start"><h3>Start Round ${next}</h3><p>${waiting.length} paid ${waiting.length === 1 ? 'order is' : 'orders are'} waiting (${ws} ${ws === 1 ? 'shirt' : 'shirts'}).${unpaid.length ? ' ' + unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order stays' : 'orders stay') + ' out until paid.' : ''} At your prices these come to <b>${usd(owed(waiting))}</b>.</p><button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Round ' + next : 'Start Round ' + next + ' with these orders'}</button><div class="err"></div></div>`
+    : `<div class="start none"><h3>No paid orders waiting</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' unpaid ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. They join a round once paid.' : 'New paid orders will show up here, ready for the next round.'}</p></div>`;
   const bs = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].sort((a, b) => b - a);
   $('list').innerHTML = payCard() + top + bs.map(b => {
     const os = ORDERS.filter(o => o.batch === b), left = os.filter(o => !o.made), n = os.reduce((s, o) => s + count(o), 0);
     const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
-    return `<section class="bcard"><h3>Batch ${b}</h3>
+    return `<section class="bcard"><h3>Round ${b}</h3>
       <div class="st${left.length ? '' : ' done'}">${left.length ? (os.length - left.length) + ' of ' + os.length + ' orders completed' : '✓ All ' + os.length + ' orders completed'} · ${n} ${n === 1 ? 'shirt' : 'shirts'}</div>
-      <div class="owe">Owed to you for this batch: ${usd(owed(os))}</div>
+      <div class="owe">Owed to you for this round: ${usd(owed(os))}</div>
       <div>${os.map(o => esc(o.id) + ' ' + esc(o.name)).join(' · ')}</div>
-      ${matrix('Shirts in this batch', 'Blank shirts to get for Batch ' + b + '.', rows)}
+      ${matrix('Shirts in this round', 'Blank shirts to get for Round ' + b + '.', rows)}
       <div class="btns"><button type="button" class="btn-alt" onclick="slips(${b})">Print packing slips</button><button type="button" class="btn-alt" onclick="labels(${b})">Print bag labels</button>
-      ${left.length ? `<button type="button" class="btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again to complete ' + left.length + (left.length === 1 ? ' order' : ' orders') : 'Mark whole batch completed'}</button>` : ''}</div>
+      ${left.length ? `<button type="button" class="btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again to complete ' + left.length + (left.length === 1 ? ' order' : ' orders') : 'Mark whole round done'}</button>` : ''}</div>
       <div class="err"></div></section>`;
   }).join('');
+}
+function drawHome() {
+  const waiting = ORDERS.filter(o => o.paid && !o.made && !o.batch), unpaid = ORDERS.filter(o => !o.paid && !o.made && !o.batch);
+  const next = ORDERS.reduce((m, o) => Math.max(m, o.batch || 0), 0) + 1, ws = waiting.reduce((s, o) => s + count(o), 0);
+  const open = [...new Set(ORDERS.filter(o => o.batch && !o.made).map(o => o.batch))].sort((a, b) => a - b);
+  const doneRounds = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].filter(b => !open.includes(b)).length;
+  let h = `<div class="hi"><h2>Hi Amy!</h2><p>Follow the steps from top to bottom. That's all you need.</p></div>`;
+  h += waiting.length
+    ? `<section class="step go start"><h3><span class="num">1</span>New orders are ready</h3><p style="margin:0">${waiting.length} paid ${waiting.length === 1 ? 'order' : 'orders'} (${ws} ${ws === 1 ? 'shirt' : 'shirts'}) ${waiting.length === 1 ? 'is' : 'are'} waiting. Tap below to put them on your print list as <b>Round ${next}</b>.</p>
+      <button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Round ' + next : 'Start Round ' + next + ' (' + ws + (ws === 1 ? ' shirt' : ' shirts') + ')'}</button><div class="err"></div></section>`
+    : `<section class="step calm"><h3><span class="num">1</span>No new orders right now</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. ' : ''}When paid orders come in, a button to start the next round shows up here.</p></section>`;
+  open.forEach(b => {
+    const os = ORDERS.filter(o => o.batch === b), left = os.filter(o => !o.made), n = os.reduce((s, o) => s + count(o), 0);
+    const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
+    h += `<h2 class="roundhead">Round ${b}: ${os.length} ${os.length === 1 ? 'order' : 'orders'}, ${n} ${n === 1 ? 'shirt' : 'shirts'}</h2>
+      <section class="step"><h3><span class="num">2</span>Get these blank shirts</h3><p style="margin:0">Count of blank shirts by style, color and size.</p>${matrix('', '', rows)}</section>
+      <section class="step"><h3><span class="num">3</span>Print the designs on them</h3><p style="margin:0">Which design goes on which shirts:</p>${matrix('', '', group(os, it => it.design + '|' + it.item + '|' + it.color, it => it.design + ' on ' + it.item + ', ' + it.color))}
+        <p class="who">Orders in this round: ${os.map(o => '<b>' + esc(o.id) + '</b> ' + esc(o.name)).join(' · ')}</p></section>
+      <section class="step"><h3><span class="num">4</span>Bag them</h3><p style="margin:0">Print a packing slip and a name label for each bag.</p>
+        <div class="twob"><button type="button" class="btn-alt" onclick="slips(${b})">Packing slips</button><button type="button" class="btn-alt" onclick="labels(${b})">Bag labels</button></div></section>
+      <section class="step bcard"><h3><span class="num">5</span>Done? Tell Jaylon</h3><p style="margin:0">When every bag in Round ${b} is packed and ready, tap below. Jaylon will see it on his page.</p>
+        <button type="button" class="big2 btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again: Round ' + b + ' is all done' : 'All of Round ' + b + ' is done'}</button><div class="err"></div></section>`;
+  });
+  if (doneRounds) h += `<p class="hi" style="color:var(--green-d);font-weight:700">✓ ${doneRounds} ${doneRounds === 1 ? 'round' : 'rounds'} finished. Thank you!</p>`;
+  h += payCard();
+  h += `<button type="button" class="adv" onclick="setView('todo')">All orders &amp; tools</button>`;
+  $('list').innerHTML = h;
 }
 function payCard() {
   const earned = owed(ORDERS.filter(o => o.batch)), coming = owed(ORDERS.filter(o => o.paid && !o.batch));
@@ -414,8 +465,8 @@ function payCard() {
   const now = Math.max(0, earned - AMY.paid);
   const day = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
   return `<section class="paycard"><h3>Your pay</h3>
-    <div class="paynums"><div><b>${usd(earned)}</b><span>for shirts in your batches</span></div><div><b>${usd(AMY.paid)}</b><span>paid to you so far</span></div><div class="now"><b>${usd(now)}</b><span>still owed to you</span></div></div>
-    ${coming ? `<p class="payhint">${usd(coming)} more is coming from paid orders that are not in a batch yet.</p>` : ''}
+    <div class="paynums"><div><b>${usd(earned)}</b><span>for shirts in your rounds</span></div><div><b>${usd(AMY.paid)}</b><span>paid to you so far</span></div><div class="now"><b>${usd(now)}</b><span>still owed to you</span></div></div>
+    ${coming ? `<p class="payhint">${usd(coming)} more is coming from paid orders that are not in a round yet.</p>` : ''}
     ${AMY.payments.length ? `<ul class="paylist">${AMY.payments.map(p => `<li><span>${esc(day(p.date))} · <b>${usd(p.amount)}</b> · ${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</span>${p.hasImg ? `<button type="button" onclick="showShot('${esc(p.id)}',this)">See screenshot</button>` : ''}</li>`).join('')}</ul>` : '<p class="payhint">No payments recorded yet. Jaylon Stewart records each payment with a screenshot.</p>'}
   </section>`;
 }
@@ -429,7 +480,7 @@ function startBatch(btn) {
   armed = null; btn.disabled = true; btn.textContent = 'Starting…';
   post({ action: 'printerBatch' }).then(r => {
     ORDERS.forEach(o => { if (r.ids.includes(o.id)) o.batch = r.batch; });
-    draw(); toast('Batch ' + r.batch + ' started with ' + r.ids.length + (r.ids.length === 1 ? ' order' : ' orders'));
+    draw(); toast('Round ' + r.batch + ' started with ' + r.ids.length + (r.ids.length === 1 ? ' order' : ' orders'));
   }).catch(e => { draw(); const err = $('list').querySelector('.start .err'); if (err) err.textContent = e.message; });
 }
 function doneBatch(b, btn) {
@@ -437,12 +488,12 @@ function doneBatch(b, btn) {
   armed = null; btn.disabled = true; btn.textContent = 'Saving…';
   post({ action: 'printerMarkBatch', batch: b }).then(r => {
     ORDERS.forEach(o => { if (r.ids.includes(o.id)) { o.made = true; o.madeOn = r.madeOn; } });
-    draw(); toast('Batch ' + b + ' marked completed');
-  }).catch(e => { btn.disabled = false; btn.textContent = 'Mark whole batch completed'; const err = btn.closest('.bcard').querySelector('.err'); if (err) err.textContent = e.message; });
+    draw(); toast('Round ' + b + ' is done. Thank you!');
+  }).catch(e => { btn.disabled = false; btn.textContent = 'Mark whole round done'; const err = btn.closest('.bcard').querySelector('.err'); if (err) err.textContent = e.message; });
 }
 function slips(b) {
   const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
-  $('slips').innerHTML = os.map(o => `<div class="slip"><div class="sb">Whitehouse COGIC Shirt Sale · Batch ${b}</div><div class="sid">${esc(o.id)}</div><div class="sname">${esc(o.name)}</div>
+  $('slips').innerHTML = os.map(o => `<div class="slip"><div class="sb">Whitehouse COGIC Shirt Sale · Round ${b}</div><div class="sid">${esc(o.id)}</div><div class="sname">${esc(o.name)}</div>
     <ul>${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<li>${it.qty} × ${esc(it.design)} ${esc(it.item)}, ${esc(it.color)}, ${esc(sizeName(it.size))}</li>`).join('')}</ul>
     ${o.notes ? `<div class="sn">Note: ${esc(o.notes)}</div>` : ''}<div class="sf">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · Thank you for supporting our Media Ministry!</div><div class="ink">Proudly printed by Ink &amp; Thread Collective · inkandthreadcollection@gmail.com</div></div>`).join('');
   document.body.classList.add('slipmode');
@@ -450,7 +501,7 @@ function slips(b) {
 }
 function labels(b) {
   const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
-  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · Batch ${b} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
+  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · Round ${b} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join(' · ')}</div>
     <div class="ink">Proudly printed by Ink &amp; Thread Collective · inkandthreadcollection@gmail.com</div></div>`).join('');
   document.body.classList.add('labelmode');
@@ -468,6 +519,7 @@ function mark(id, made, btn) {
   }).catch(e => { btn.disabled = false; btn.textContent = was; if (err) err.textContent = e.message || 'That did not save. Check your connection and try again.'; });
 }
 
+document.body.classList.add('simple');
 load().then(() => markSeenSoon());
 timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
