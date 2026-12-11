@@ -180,16 +180,26 @@ body.simple #app .stats,body.simple #app .bar{display:none}
 .shot button{position:absolute;top:14px;right:14px;min-height:44px;border:0;border-radius:99px;padding:0 16px;font-weight:700;background:var(--bg);color:var(--choc)}
 @media print{
   body.slipmode #app,body.slipmode .top,body.slipmode #gate,body.slipmode .toast{display:none!important}
-  body.slipmode #slips{display:grid!important;grid-template-columns:1fr 1fr;gap:0}
-  .slip{border:1.5px dashed #555;padding:14px 16px;break-inside:avoid;font-size:13px;min-height:2.6in}
-  .slip .sid{font:400 26px/1 var(--display)}
-  .slip .sname{font-size:18px;font-weight:700;margin:4px 0 2px}
-  .slip .sb{font-size:12px;color:#555}
-  .slip ul{list-style:none;padding:0;margin:10px 0 0}
-  .slip li{padding:3px 0;font-size:14px}
-  .slip li:before{content:'\2610  ';font-size:16px}
-  .slip .sn{margin-top:8px;font-style:italic}
-  .slip .sf{margin-top:10px;font-size:11px;color:#555}
+  body.slipmode #slips{display:block!important}
+  .slip{height:4.9in;box-sizing:border-box;padding:.28in .35in .22in;display:flex;flex-direction:column;break-inside:avoid;font-size:13px;color:#000}
+  .slip:nth-child(odd){border-bottom:1.5px dashed #777}
+  .slip:nth-child(even){break-after:page}
+  .slip .stop{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:8px}
+  .slip .sch{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .slip .stitle{font:400 15px/1.2 var(--display)}
+  .slip .sid{font:400 28px/1 var(--display);text-align:right}
+  .slip .srd{font-size:11px;text-align:right}
+  .slip .sname{font:400 30px/1.1 var(--display);margin:12px 0 2px}
+  .slip .smeta{font-size:12px;color:#333}
+  .slip table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .slip th{font-size:11px;text-align:left;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid #000;padding:4px 6px}
+  .slip td{padding:6px;border-bottom:1px solid #bbb}
+  .slip td.q,.slip th.q{text-align:center;width:.5in;font-weight:700}
+  .slip td.ck{width:.35in}
+  .slip td.ck span{display:inline-block;width:15px;height:15px;border:1.5px solid #000;border-radius:3px}
+  .slip .sn{margin-top:8px;font-size:13px}
+  .slip .sfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #000;padding-top:6px;font-size:11px}
+  .slip .sfoot b{font-size:12px}
   .slip .ink,.lbl .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
   body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
   body.labelmode #labels{display:grid!important;grid-template-columns:3.6in 3.6in;grid-auto-rows:1.9in;gap:0;justify-content:center}
@@ -448,7 +458,8 @@ function drawHome() {
     h += `<h2 class="roundhead">Round ${b}: ${os.length} ${os.length === 1 ? 'order' : 'orders'}, ${n} ${n === 1 ? 'shirt' : 'shirts'}</h2>
       <section class="step"><h3><span class="num">2</span>Get these blank shirts</h3><p style="margin:0">Count of blank shirts by style, color and size.</p>${matrix('', '', rows)}</section>
       <section class="step"><h3><span class="num">3</span>Print the designs on them</h3><p style="margin:0">Which design goes on which shirts:</p>${matrix('', '', group(os, it => it.design + '|' + it.item + '|' + it.color, it => it.design + ' on ' + it.item + ', ' + it.color))}
-        <p class="who">Orders in this round: ${os.map(o => '<b>' + esc(o.id) + '</b> ' + esc(o.name)).join(' · ')}</p></section>
+        <p class="who">Below are the ${os.length} orders in this round, shirt by shirt. Tap <b>Completed</b> on each one as you finish it.</p></section>
+      ${os.slice().sort((x, y) => (x.made - y.made) || x.id.localeCompare(y.id)).map(card).join('')}
       <section class="step"><h3><span class="num">4</span>Bag them</h3><p style="margin:0">Print a packing slip and a name label for each bag.</p>
         <div class="twob"><button type="button" class="btn-alt" onclick="slips(${b})">Packing slips</button><button type="button" class="btn-alt" onclick="labels(${b})">Bag labels</button></div></section>
       <section class="step bcard"><h3><span class="num">5</span>Done? Tell Jaylon</h3><p style="margin:0">When every bag in Round ${b} is packed and ready, tap below. Jaylon will see it on his page.</p>
@@ -493,9 +504,14 @@ function doneBatch(b, btn) {
 }
 function slips(b) {
   const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
-  $('slips').innerHTML = os.map(o => `<div class="slip"><div class="sb">Whitehouse COGIC Shirt Sale · Round ${b}</div><div class="sid">${esc(o.id)}</div><div class="sname">${esc(o.name)}</div>
-    <ul>${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<li>${it.qty} × ${esc(it.design)} ${esc(it.item)}, ${esc(it.color)}, ${esc(sizeName(it.size))}</li>`).join('')}</ul>
-    ${o.notes ? `<div class="sn">Note: ${esc(o.notes)}</div>` : ''}<div class="sf">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · Thank you for supporting our Media Ministry!</div><div class="ink">Proudly printed by Ink &amp; Thread Collective · inkandthreadcollection@gmail.com</div></div>`).join('');
+  $('slips').innerHTML = os.map(o => `<div class="slip">
+    <div class="stop"><div><div class="sch">Whitehouse Church of God in Christ</div><div class="stitle">Shirt Sale · Packing Slip</div></div><div><div class="sid">${esc(o.id)}</div><div class="srd">Round ${b}</div></div></div>
+    <div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this bag</div>
+    <table><thead><tr><th class="q">Qty</th><th>Design</th><th>Style</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
+    ${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<tr><td class="q">${it.qty}</td><td>${esc(it.design)}</td><td>${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`).join('')}
+    </tbody></table>
+    ${o.notes ? `<div class="sn"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
+    <div class="sfoot"><div><b>Thank you for supporting our Media Ministry!</b></div><div style="text-align:right">Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</div></div></div>`).join('');
   document.body.classList.add('slipmode');
   window.print();
 }
