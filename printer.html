@@ -181,25 +181,35 @@ body.simple #app .stats,body.simple #app .bar{display:none}
 @media print{
   body.slipmode #app,body.slipmode .top,body.slipmode #gate,body.slipmode .toast{display:none!important}
   body.slipmode #slips{display:block!important}
-  .slip{height:4.9in;box-sizing:border-box;padding:.28in .35in .22in;display:flex;flex-direction:column;break-inside:avoid;font-size:13px;color:#000}
-  .slip:nth-child(odd){border-bottom:1.5px dashed #777}
+  .slip{height:4.9in;box-sizing:border-box;padding:.25in .35in .2in;display:flex;flex-direction:column;break-inside:avoid;font-size:13px;color:#140a06}
+  .slip:nth-child(odd){border-bottom:1.5px dashed #888}
   .slip:nth-child(even){break-after:page}
-  .slip .stop{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:8px}
-  .slip .sch{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-  .slip .stitle{font:400 15px/1.2 var(--display)}
-  .slip .sid{font:400 28px/1 var(--display);text-align:right}
-  .slip .srd{font-size:11px;text-align:right}
-  .slip .sname{font:400 30px/1.1 var(--display);margin:12px 0 2px}
-  .slip .smeta{font-size:12px;color:#333}
-  .slip table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
-  .slip th{font-size:11px;text-align:left;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid #000;padding:4px 6px}
-  .slip td{padding:6px;border-bottom:1px solid #bbb}
-  .slip td.q,.slip th.q{text-align:center;width:.5in;font-weight:700}
-  .slip td.ck{width:.35in}
-  .slip td.ck span{display:inline-block;width:15px;height:15px;border:1.5px solid #000;border-radius:3px}
-  .slip .sn{margin-top:8px;font-size:13px}
-  .slip .sfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #000;padding-top:6px;font-size:11px}
-  .slip .sfoot b{font-size:12px}
+  .slip .stop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:3px solid #140a06}
+  .slip .sbrand{display:flex;align-items:center;gap:10px}
+  .slip .sbrand img{height:.55in;width:auto}
+  .slip .sch{font:400 17px/1.1 var(--display)}
+  .slip .ssub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+  .slip .sidbox{text-align:right;border:2px solid #140a06;border-radius:8px;padding:4px 10px}
+  .slip .slab{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .slip .sid{font:400 24px/1 var(--display)}
+  .slip .srd{font-size:10.5px}
+  .slip .sfor{display:flex;justify-content:space-between;align-items:flex-end;margin:10px 0 2px}
+  .slip .sname{font:400 30px/1.05 var(--display)}
+  .slip .smeta{font-size:12px;text-align:right;white-space:nowrap}
+  .slip table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+  .slip th{font-size:10px;text-align:left;text-transform:uppercase;letter-spacing:.06em;border-bottom:1.5px solid #140a06;padding:3px 6px}
+  .slip td{padding:4px 6px;border-bottom:1px solid #c9bdb3;vertical-align:middle}
+  .slip td.pic{width:.5in;padding:2px 4px}
+  .slip td.pic img{width:.42in;height:.42in;object-fit:contain;display:block}
+  .slip td.q,.slip th.q{text-align:center;width:.45in;font-weight:700;font-size:15px}
+  .slip td.ck{width:.3in;text-align:center}
+  .slip td.ck span{display:inline-block;width:15px;height:15px;border:1.5px solid #140a06;border-radius:3px}
+  .slip .sn{margin-top:6px;font-size:12.5px}
+  .slip .spack{margin-top:8px;font-size:11.5px;display:flex;gap:22px}
+  .slip .spack span{display:inline-block;width:13px;height:13px;border:1.5px solid #140a06;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .slip .sfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1px solid #140a06;padding-top:6px;font-size:10.5px}
+  .slip .sfoot b{display:block;font:400 14px/1.2 var(--display)}
+  .slip .sfoot i{color:#4b3a30}
   .slip .ink,.lbl .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
   body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
   body.labelmode #labels{display:grid!important;grid-template-columns:3.6in 3.6in;grid-auto-rows:1.9in;gap:0;justify-content:center}
@@ -504,14 +514,17 @@ function doneBatch(b, btn) {
 }
 function slips(b) {
   const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
+  const sorted = it => it.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size));
   $('slips').innerHTML = os.map(o => `<div class="slip">
-    <div class="stop"><div><div class="sch">Whitehouse Church of God in Christ</div><div class="stitle">Shirt Sale · Packing Slip</div></div><div><div class="sid">${esc(o.id)}</div><div class="srd">Round ${b}</div></div></div>
-    <div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this bag</div>
-    <table><thead><tr><th class="q">Qty</th><th>Design</th><th>Style</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
-    ${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `<tr><td class="q">${it.qty}</td><td>${esc(it.design)}</td><td>${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`).join('')}
+    <div class="stop"><div class="sbrand"><img src="pillar.png" alt=""><div><div class="sch">Whitehouse Church of God in Christ</div><div class="ssub">Media Ministry Shirt Sale</div></div></div>
+      <div class="sidbox"><div class="slab">Packing slip</div><div class="sid">${esc(o.id)}</div><div class="srd">Round ${b}</div></div></div>
+    <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this bag<br>Pick up at church</div></div>
+    <table><thead><tr><th></th><th class="q">Qty</th><th>Shirt</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
+    ${sorted(o.items).map(it => { const u = img(it); return `<tr><td class="pic">${u ? `<img src="${esc(u)}" alt="">` : ''}</td><td class="q">${it.qty}</td><td>${esc(it.design)} ${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`; }).join('')}
     </tbody></table>
     ${o.notes ? `<div class="sn"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
-    <div class="sfoot"><div><b>Thank you for supporting our Media Ministry!</b></div><div style="text-align:right">Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</div></div></div>`).join('');
+    <div class="spack"><div><span></span>Packed</div><div><span></span>Double-checked</div></div>
+    <div class="sfoot"><div><b>Thank you for supporting our Media Ministry!</b><i>"Whatever you do, work heartily, as for the Lord." Colossians 3:23</i></div><div style="text-align:right">Proudly printed by<br><b>Ink &amp; Thread Collective</b>inkandthreadcollection@gmail.com</div></div></div>`).join('');
   document.body.classList.add('slipmode');
   window.print();
 }
