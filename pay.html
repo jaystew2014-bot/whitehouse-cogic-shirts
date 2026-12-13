@@ -95,6 +95,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .addpaper{display:block;width:100%;min-height:50px;margin-top:10px;border:2px dashed var(--maroon);border-radius:12px;background:var(--paper);color:var(--maroon);font-weight:700;font-size:17px}
 .addpaper:hover{background:#fff}
 .editbtn{display:block;margin:10px 0 0;border:0;background:none;padding:4px 0;color:var(--soft);text-decoration:underline;font-size:15px}
+.photo{display:block;position:relative;margin:0 0 12px;padding:12px 14px;border:2px dashed var(--maroon);border-radius:12px;background:#fff;color:var(--maroon);font-weight:700;font-size:16px;text-align:center;cursor:pointer}
+.photo small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.photo input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.formprev{display:block;max-width:100%;max-height:45vh;margin:0 auto 12px;border-radius:10px;border:1.5px solid var(--line)}
 .tools{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
 .tools .editbtn{margin:0}
 .editbtn.cancel{color:var(--maroon)}
@@ -191,6 +195,8 @@ dialog.po::backdrop{background:rgba(42,20,10,.55)}
   <h2 id="poT">Add a paper order</h2>
   <p class="sub" id="poSub">Copy what is written on the form. One box for each kind of shirt.</p>
   <p class="warn" id="poWarn" hidden></p>
+  <label class="photo" id="poPhotoBtn">Take a photo of the paper form<small>Optional. It's saved with the order.</small><input type="file" id="poPhoto" accept="image/*" capture="environment" onchange="formPick(this)"></label>
+  <img id="poPhotoPrev" class="formprev" hidden alt="Photo of the paper form">
   <div id="poLines"></div>
   <button type="button" class="more" onclick="paperLine()">+ Another kind of shirt</button>
   <h3>Buyer</h3>
@@ -282,7 +288,7 @@ function card(o) {
     ${flags.length ? `<div class="flag">${flags.join(' · ')}</div>` : ''}
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
-    <div class="tools"><button type="button" class="editbtn" onclick="paperOpen('${esc(o.id)}')">Edit this order</button>${o.made || o.batch ? '' : `<button type="button" class="editbtn cancel${cancelArm === o.id ? ' sure' : ''}" onclick="cancelOrder('${esc(o.id)}',this)">${cancelArm === o.id ? 'Tap again to cancel ' + esc(o.id) : 'Cancel order'}</button>`}</div>
+    <div class="tools"><button type="button" class="editbtn" onclick="paperOpen('${esc(o.id)}')">Edit this order</button>${FORMS.has(o.id) ? `<button type="button" class="editbtn" onclick="formShot('${esc(o.id)}',this)">Form photo</button>` : ''}${o.made || o.batch ? '' : `<button type="button" class="editbtn cancel${cancelArm === o.id ? ' sure' : ''}" onclick="cancelOrder('${esc(o.id)}',this)">${cancelArm === o.id ? 'Tap again to cancel ' + esc(o.id) : 'Cancel order'}</button>`}</div>
   </article>`;
 }
 
@@ -336,6 +342,7 @@ function paperOpen(editId) {
   getCfg().then(() => {
     EDIT = typeof editId === 'string' ? ORDERS.find(o => o.id === editId) || null : null;
     $('poBody').hidden = false; $('poDone').hidden = true; $('poF').reset(); $('poErr').textContent = '';
+    formImgData = ''; $('poPhotoPrev').hidden = true; $('poPhotoPrev').removeAttribute('src');
     $('poLines').innerHTML = '';
     $('poPay').innerHTML = opts(CFG.payments.map(p => [p.name, p.name]), (CFG.payments.find(p => /cash/i.test(p.name) && /check/i.test(p.name)) || CFG.payments[0]).name);
     $('poPaidRow').hidden = !!EDIT; $('poGo').disabled = false;
@@ -351,7 +358,9 @@ function paperOpen(editId) {
       if (EDIT.made || EDIT.batch) { w.textContent = 'Amy already ' + (EDIT.made ? 'made' : 'has') + ' these shirts. You can fix the name, phone, payment or note, but talk to Amy before changing shirts.'; w.hidden = false; }
       else if (EDIT.paid) { w.textContent = 'This order is already paid. If the total goes up, the page will tell you how much more they owe.'; w.hidden = false; }
       $('poGo').textContent = 'Save changes';
+      $('poPhotoBtn').firstChild.textContent = FORMS.has(EDIT.id) ? 'Replace the form photo' : 'Add a photo of the paper form';
     } else {
+      $('poPhotoBtn').firstChild.textContent = 'Take a photo of the paper form';
       $('poT').textContent = 'Add a paper order';
       $('poSub').textContent = 'Copy what is written on the form. One box for each kind of shirt.';
       $('poEmail').placeholder = ''; paperLine();
@@ -398,6 +407,7 @@ function paperSave(ev) {
   fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(o) }).then(r => r.json()).then(d => {
     if (!d.ok) throw new Error(d.error || 'That order did not save.');
     const r = d.result;
+    if (formImgData) { const img = formImgData; formImgData = ''; post({ action: 'payFormPhoto', id: r.id, image: img }).then(() => { FORMS.add(r.id); draw(); }).catch(() => toast('The order saved, but the photo did not. Use Edit to add it again.')); }
     return (paidNow ? post({ action: 'payMark', id: r.id, paid: true }).then(m => ({ r, m })).catch(() => ({ r, m: null, payFail: true })) : Promise.resolve({ r, m: null }));
   }).then(({ r, m, payFail }) => {
     $('poBody').hidden = true; $('poDone').hidden = false;
@@ -414,6 +424,7 @@ function paperSaveEdit(items) {
     gift: Math.max(0, Math.round(Number($('poGift').value) || 0)), items: items.map(i => ({ design: i.design, garment: i.garment, color: i.color, size: i.size, qty: i.qty })) };
   if (em || !EDIT.hasEmail) body.email = em;
   post(body).then(r => {
+    if (formImgData) { const img = formImgData; formImgData = ''; post({ action: 'payFormPhoto', id: r.id, image: img }).then(() => { FORMS.add(r.id); draw(); }).catch(() => toast('Changes saved, but the photo did not. Try again.')); }
     $('poBody').hidden = true; $('poDone').hidden = false;
     const extra = r.owesMore ? `<p><b>They owe ${money(r.owesMore)} more.</b> A note was added to the order.</p>` : r.refund ? `<p><b>They paid ${money(r.refund)} too much.</b> Give that back or ask if they want it as a donation.</p>` : '';
     $('poDone').innerHTML = `<div class="done"><h2>Changes saved</h2><div class="no">${esc(r.id)}</div>
@@ -476,6 +487,23 @@ function amyShot(id, btn) {
     .catch(e => toast(e.message || 'Could not load the screenshot.')).finally(() => { btn.textContent = was; btn.disabled = false; });
 }
 
+let formImgData = '';
+const FORMS = new Set();
+function loadForms() { return post({ action: 'payFormList' }).then(r => { r.ids.forEach(i => FORMS.add(i)); draw(); }).catch(() => {}); }
+function formPick(inp) {
+  formImgData = ''; const f = inp.files && inp.files[0], pv = $('poPhotoPrev'); pv.hidden = true;
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); formImgData = c.toDataURL('image/jpeg', 0.8); pv.src = formImgData; pv.hidden = false; URL.revokeObjectURL(url); };
+  im.onerror = () => { $('poErr').textContent = 'That file did not open as a picture.'; };
+  im.src = url;
+}
+function formShot(id, btn) {
+  const was = btn.textContent; btn.textContent = 'Loading…'; btn.disabled = true;
+  post({ action: 'payFormImg', id }).then(r => { $('shotImg').src = r.img; $('shot').hidden = false; })
+    .catch(e => toast(e.message || 'Could not load the photo.')).finally(() => { btn.textContent = was; btn.disabled = false; });
+}
+
 let cancelArm = null;
 function cancelOrder(id, btn) {
   if (cancelArm !== id) { cancelArm = id; draw(); clearTimeout(cancelOrder._t); cancelOrder._t = setTimeout(() => { cancelArm = null; draw(); }, 6000); return; }
@@ -487,7 +515,7 @@ function cancelOrder(id, btn) {
   }).catch(e => { draw(); const el2 = $('o-' + id); if (el2) el2.querySelector('.err').textContent = e.message || 'That did not cancel. Try again.'; });
 }
 
-load(); loadAmy();
+load(); loadAmy(); loadForms();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
