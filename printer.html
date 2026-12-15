@@ -167,6 +167,22 @@ body.simple #app .stats,body.simple #app .bar{display:none}
 .step .who{margin:8px 0 0;font-size:15px}
 .step .mx{border:0;padding:0;background:none;margin-top:6px}
 .mx h3:empty,.mx .why:empty{display:none}
+.jump{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}
+.jump a{padding:7px 12px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.jump a:hover{border-color:var(--maroon);color:var(--maroon)}
+.sec{scroll-margin-top:64px}
+.step .lead{margin:0;color:var(--soft)}
+.step .lead b{color:var(--ink)}
+.step .again{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.step .again button{border:0;background:none;padding:4px 0;color:var(--maroon);font-weight:700;text-decoration:underline;font-size:15px}
+.sechead{grid-column:1/-1;margin:22px 0 0;font:400 26px/1.15 var(--display);color:var(--ink);scroll-margin-top:64px;border-top:2px solid var(--line);padding-top:18px}
+.sechead .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;font:700 16px/1 var(--body,inherit);margin-right:8px;vertical-align:3px}
+.sechead small{display:block;margin-top:4px;font:400 15px/1.4 var(--body);color:var(--soft)}
+.donebox{grid-column:1/-1;margin-top:18px;border-top:2px solid var(--line);padding-top:14px;scroll-margin-top:64px}
+.donebox summary{cursor:pointer;font:400 24px/1.2 var(--display);color:var(--green-d);list-style-position:inside}
+.donebox summary span{font:700 15px/1 var(--body);color:var(--soft);margin-left:6px}
+.donegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+#sec-pay{grid-column:1/-1;scroll-margin-top:64px}
 .roundhead{grid-column:1/-1;margin:18px 0 0;font:400 26px/1.1 var(--display);color:var(--maroon)}
 .paycard{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 16px;grid-column:1/-1}
 .paycard h3{margin:0 0 8px;font:400 24px/1.2 var(--display)}
@@ -395,7 +411,7 @@ function card(o) {
     : `<button type="button" class="complete" onclick="mark('${esc(o.id)}',true,this)">Completed</button>`;
   return `<article class="card${o.made ? ' done' : ''}${isNew ? ' new' : ''}" id="o-${esc(o.id)}">
     <div class="head"><div><div class="num">${esc(o.id)}</div><div class="who">${esc(o.name)}</div><div class="when">${esc(when(o.time))} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div></div>
-      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.batch ? `<span class="tag batch">Round ${o.batch}</span>` : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
+      <div class="tags">${isNew ? '<span class="tag newt">New</span>' : ''}${o.batch && !o.made ? '<span class="tag batch">Slip printed</span>' : ''}${o.paid ? '<span class="tag paid">Paid</span>' : '<span class="tag unpaid">Not paid yet</span>'}</div></div>
     <ul class="items">${items}</ul>
     ${o.notes ? `<p class="note"><b>Note:</b> ${esc(o.notes)}</p>` : ''}
     <div class="act">${act}</div><div class="err"></div>
@@ -461,41 +477,54 @@ function drawBatches() {
   }).join('');
 }
 function drawHome() {
-  const waiting = ORDERS.filter(o => !o.made && !o.batch), unpaid = [];
-  const next = ORDERS.reduce((m, o) => Math.max(m, o.batch || 0), 0) + 1, ws = waiting.reduce((s, o) => s + count(o), 0);
-  const open = [...new Set(ORDERS.filter(o => o.batch && !o.made).map(o => o.batch))].sort((a, b) => a - b);
-  const doneRounds = [...new Set(ORDERS.filter(o => o.batch).map(o => o.batch))].filter(b => !open.includes(b)).length;
-  let h = `<div class="hi"><h2>Hi Amy!</h2><p>Follow the steps from top to bottom. That's all you need.</p></div>`;
-  h += waiting.length
-    ? `<section class="step go start"><h3><span class="num">1</span>New orders are ready</h3><p style="margin:0">${waiting.length} new ${waiting.length === 1 ? 'order' : 'orders'} (${ws} ${ws === 1 ? 'shirt' : 'shirts'}) ${waiting.length === 1 ? 'is' : 'are'} waiting. Tap below to put them on your print list as <b>Round ${next}</b>.</p>
-      <ul class="wait">${waiting.map(o => `<li><b>${esc(o.name)}</b> <span>${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</span>${o.paid ? '' : ' <span class="tag unpaid">Not paid yet</span>'}</li>`).join('')}</ul>
-      <button type="button" class="${armed === 'new' ? 'sure' : ''}" onclick="startBatch(this)">${armed === 'new' ? 'Tap again to start Round ' + next : 'Start Round ' + next + ' (' + ws + (ws === 1 ? ' shirt' : ' shirts') + ')'}</button><div class="err"></div></section>`
-    : `<section class="step calm"><h3><span class="num">1</span>No new orders right now</h3><p style="margin:0">${unpaid.length ? unpaid.length + ' ' + (unpaid.length === 1 ? 'order is' : 'orders are') + ' waiting for payment. ' : ''}When new orders come in, a button to start the next round shows up here.</p></section>`;
-  open.forEach(b => {
-    const os = ORDERS.filter(o => o.batch === b), left = os.filter(o => !o.made), n = os.reduce((s, o) => s + count(o), 0);
-    const rows = group(os, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
-    h += `<h2 class="roundhead">Round ${b}: ${os.length} ${os.length === 1 ? 'order' : 'orders'}, ${n} ${n === 1 ? 'shirt' : 'shirts'}</h2>
-      <section class="step"><h3><span class="num">2</span>Get these blank shirts</h3><p style="margin:0">Count of blank shirts by style, color and size.</p>${matrix('', '', rows)}</section>
-      <section class="step"><h3><span class="num">3</span>Print the designs on them</h3><p style="margin:0">Which design goes on which shirts:</p>${matrix('', '', group(os, it => it.design + '|' + it.item + '|' + it.color, it => it.design + ' on ' + it.item + ', ' + it.color))}
-        <p class="who">Below are the ${os.length} orders in this round, shirt by shirt. Tap <b>Completed</b> on each one as you finish it.</p></section>
-      ${os.slice().sort((x, y) => (x.made - y.made) || x.id.localeCompare(y.id)).map(card).join('')}
-      <section class="step"><h3><span class="num">4</span>Bag them</h3><p style="margin:0">Print a packing slip and a name label for each bag.</p>
-        <div class="twob"><button type="button" class="btn-alt" onclick="slips(${b})">Packing slips</button><button type="button" class="btn-alt" onclick="labels(${b})">Bag labels</button></div></section>
-      <section class="step bcard"><h3><span class="num">5</span>Done? Tell Jaylon</h3><p style="margin:0">When every bag in Round ${b} is packed and ready, tap below. Jaylon will see it on his page.</p>
-        <button type="button" class="big2 btn-main${armed === b ? ' sure' : ''}" onclick="doneBatch(${b},this)">${armed === b ? 'Tap again: Round ' + b + ' is all done' : 'All of Round ' + b + ' is done'}</button><div class="err"></div></section>`;
-  });
-  if (doneRounds) h += `<p class="hi" style="color:var(--green-d);font-weight:700">✓ ${doneRounds} ${doneRounds === 1 ? 'round' : 'rounds'} finished. Thank you!</p>`;
-  h += payCard();
+  const todo = ORDERS.filter(o => !o.made).sort((a, b) => a.time - b.time);
+  const done = ORDERS.filter(o => o.made).sort((a, b) => (b.madeOn || b.time) - (a.madeOn || a.time));
+  const fresh = todo.filter(o => !o.batch), n = todo.reduce((s, o) => s + count(o), 0);
+  const pl = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+  let h = `<div class="hi"><h2>Hi Amy!</h2><p>${todo.length ? `You have <b>${pl(todo.length, 'order', 'orders')}</b> to make, <b>${pl(n, 'shirt', 'shirts')}</b> in all.` : 'Every order is made. Thank you!'} New orders join this list by themselves.</p></div>`;
+  h += `<nav class="jump" aria-label="Jump to a section"><a href="#sec-get">Blank shirts</a><a href="#sec-print">Designs</a><a href="#sec-slips">Slips &amp; labels</a><a href="#sec-orders">Orders</a><a href="#sec-done">Done (${done.length})</a><a href="#sec-pay">Your pay</a></nav>`;
+  if (!todo.length) {
+    h += `<section class="step calm"><h3>Nothing to make right now</h3><p style="margin:0">When someone orders, their shirts show up here.</p></section>`;
+  } else {
+    const blanks = group(todo, it => it.item + '|' + it.color, it => it.item + ', ' + it.color);
+    const prints = group(todo, it => it.design + '|' + it.item + '|' + it.color, it => it.design + ' on ' + it.item + ', ' + it.color);
+    h += `<section class="step sec" id="sec-get"><h3><span class="num">1</span>Get these blank shirts</h3><p class="lead">Every order not made yet, added up by style, color and size.</p>${matrix('', '', blanks)}</section>`;
+    h += `<section class="step sec" id="sec-print"><h3><span class="num">2</span>Print the designs</h3><p class="lead">Which design goes on which shirts.</p>${matrix('', '', prints)}</section>`;
+    h += `<section class="step sec" id="sec-slips"><h3><span class="num">3</span>Packing slips and bag labels</h3>
+      ${fresh.length
+        ? `<p class="lead"><b>${pl(fresh.length, 'order needs', 'orders need')}</b> a slip: ${fresh.map(o => esc(o.name)).join(', ')}</p>
+           <div class="twob"><button type="button" class="btn-main" onclick="printNew('slips',this)">Print ${pl(fresh.length, 'new slip', 'new slips')}</button><button type="button" class="btn-alt" onclick="printNew('labels',this)">Print ${pl(fresh.length, 'new label', 'new labels')}</button></div>`
+        : LAST.length && LAST.some(id => todo.some(o => o.id === id))
+        ? `<p class="lead">Slips are printed for ${LAST.length === 1 ? 'that order' : 'those ' + LAST.length + ' orders'}. Print their labels or the slips again here.</p>
+           <div class="twob"><button type="button" class="btn-alt" onclick="printSet('slips',ORDERS.filter(o => LAST.includes(o.id)))">Slips again</button><button type="button" class="btn-main" onclick="printSet('labels',ORDERS.filter(o => LAST.includes(o.id)))">Print ${pl(LAST.length, 'label', 'labels')}</button></div>`
+        : `<p class="lead">Every order on your list already has a slip. New orders show up here when they need one.</p>`}
+      <p class="again">Need one again? <button type="button" onclick="printSet('slips',ORDERS.filter(o => !o.made))">Reprint all slips</button> · <button type="button" onclick="printSet('labels',ORDERS.filter(o => !o.made))">Reprint all labels</button></p><div class="err"></div></section>`;
+    h += `<h2 class="sechead" id="sec-orders"><span class="num">4</span>Orders to make <small>${pl(todo.length, 'order', 'orders')}, oldest first. Tap <b>Completed</b> when one is bagged.</small></h2>`;
+    h += todo.map(card).join('');
+  }
+  h += `<details class="donebox" id="sec-done"${done.length && !todo.length ? ' open' : ''}><summary>Done <span>${pl(done.length, 'order', 'orders')}</span></summary>${done.length ? `<div class="donegrid">${done.map(card).join('')}</div>` : '<p class="lead">Orders you mark Completed show up here.</p>'}</details>`;
+  h += `<div id="sec-pay">${payCard()}</div>`;
   h += `<button type="button" class="adv" onclick="setView('todo')">All orders &amp; tools</button>`;
   $('list').innerHTML = h;
 }
+let LAST = [];
+function printNew(kind, btn) {
+  const fresh = ORDERS.filter(o => !o.made && !o.batch);
+  if (!fresh.length) return;
+  btn.disabled = true; const was = btn.textContent; btn.textContent = 'Getting them ready…';
+  post({ action: 'printerBatch' }).then(r => {
+    ORDERS.forEach(o => { if (r.ids.includes(o.id)) o.batch = r.batch; });
+    LAST = r.ids.slice(); const os = ORDERS.filter(o => r.ids.includes(o.id));
+    draw(); printSet(kind, os);
+  }).catch(e => { btn.disabled = false; btn.textContent = was; const err = btn.closest('.step').querySelector('.err'); if (err) err.textContent = e.message || 'That did not work. Try again.'; });
+}
 function payCard() {
-  const earned = owed(ORDERS.filter(o => o.batch)), coming = owed(ORDERS.filter(o => !o.batch));
+  const earned = owed(ORDERS), coming = 0;
   if (!AMY) return `<section class="paycard"><h3>Your pay</h3><p class="payhint">Loading what has been paid to you…</p></section>`;
   const now = Math.max(0, earned - AMY.paid);
   const day = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
   return `<section class="paycard"><h3>Your pay</h3>
-    <div class="paynums"><div><b>${usd(earned)}</b><span>for shirts in your rounds</span></div><div><b>${usd(AMY.paid)}</b><span>paid to you so far</span></div><div class="now"><b>${usd(now)}</b><span>still owed to you</span></div></div>
+    <div class="paynums"><div><b>${usd(earned)}</b><span>for all shirts ordered</span></div><div><b>${usd(AMY.paid)}</b><span>paid to you so far</span></div><div class="now"><b>${usd(now)}</b><span>still owed to you</span></div></div>
     ${coming ? `<p class="payhint">${usd(coming)} more is coming from orders that are not in a round yet.</p>` : ''}
     ${AMY.payments.length ? `<ul class="paylist">${AMY.payments.map(p => `<li><span>${esc(day(p.date))} · <b>${usd(p.amount)}</b> · ${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</span>${p.hasImg ? `<button type="button" onclick="showShot('${esc(p.id)}',this)">See screenshot</button>` : ''}</li>`).join('')}</ul>` : '<p class="payhint">No payments recorded yet. Jaylon Stewart records each payment with a screenshot.</p>'}
   </section>`;
@@ -521,12 +550,13 @@ function doneBatch(b, btn) {
     draw(); toast('Round ' + b + ' is done. Thank you!');
   }).catch(e => { btn.disabled = false; btn.textContent = 'Mark whole round done'; const err = btn.closest('.bcard').querySelector('.err'); if (err) err.textContent = e.message; });
 }
+function printSet(kind, os) { if (!os.length) return toast('No orders to print.'); kind === 'labels' ? labels(os) : slips(os); }
 function slips(b) {
-  const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
+  const os = (Array.isArray(b) ? b : ORDERS.filter(o => o.batch === b)).slice().sort((a, c) => a.id.localeCompare(c.id));
   const sorted = it => it.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size));
   $('slips').innerHTML = os.map(o => `<div class="slip">
     <div class="stop"><div class="sbrand"><img src="wcogic-logo.png" alt="Whitehouse Church of God in Christ"><div class="ssub">Media Ministry<br>Shirt Sale</div></div>
-      <div class="sidbox"><div class="slab">Packing slip</div><div class="sid">${esc(o.id)}</div><div class="srd">Round ${b}</div></div></div>
+      <div class="sidbox"><div class="slab">Packing slip</div><div class="sid">${esc(o.id)}</div><div class="srd">Ordered ${esc(day(o.time))}</div></div></div>
     <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this bag<br>Pick up at church</div></div>
     <table><thead><tr><th></th><th class="q">Qty</th><th>Shirt</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
     ${sorted(o.items).map(it => { const u = img(it); return `<tr><td class="pic">${u ? `<img src="${esc(u)}" alt="">` : ''}</td><td class="q">${it.qty}</td><td>${esc(it.design)} ${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`; }).join('')}
@@ -538,8 +568,8 @@ function slips(b) {
   window.print();
 }
 function labels(b) {
-  const os = ORDERS.filter(o => o.batch === b).sort((a, c) => a.id.localeCompare(c.id));
-  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · Round ${b} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
+  const os = (Array.isArray(b) ? b : ORDERS.filter(o => o.batch === b)).slice().sort((a, c) => a.id.localeCompare(c.id));
+  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join(' · ')}</div>
     <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div>`).join('');
   document.body.classList.add('labelmode');
