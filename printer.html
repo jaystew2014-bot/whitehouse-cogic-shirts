@@ -482,7 +482,7 @@ function drawHome() {
   const fresh = todo.filter(o => !o.batch), n = todo.reduce((s, o) => s + count(o), 0);
   const pl = (k, one, many) => k + ' ' + (k === 1 ? one : many);
   let h = `<div class="hi"><h2>Hi Amy!</h2><p>${todo.length ? `You have <b>${pl(todo.length, 'order', 'orders')}</b> to make, <b>${pl(n, 'shirt', 'shirts')}</b> in all.` : 'Every order is made. Thank you!'} New orders join this list by themselves.</p></div>`;
-  h += `<nav class="jump" aria-label="Jump to a section"><a href="#sec-get">Blank shirts</a><a href="#sec-print">Designs</a><a href="#sec-slips">Slips &amp; labels</a><a href="#sec-orders">Orders</a><a href="#sec-done">Done (${done.length})</a><a href="#sec-pay">Your pay</a></nav>`;
+  h += `<nav class="jump" aria-label="Jump to a section"><a href="#sec-get">Blank shirts</a><a href="#sec-print">Designs</a><a href="#sec-slips">Slips &amp; labels</a><a href="#sec-orders">Orders</a><a href="#sec-done">Done (${done.length})</a><a href="#sec-pay">Your pay</a><a class="sheet" style="background:#EDF2E2;border-color:#A7B98B;color:#3E5A1F" href="https://docs.google.com/spreadsheets/d/1asYbiGqrm_Q-otitd_5vEI3xdT5Xv9Mhn3I3PkCU4Y4/edit" target="_blank" rel="noopener">Open the Google Sheet</a></nav>`;
   if (!todo.length) {
     h += `<section class="step calm"><h3>Nothing to make right now</h3><p style="margin:0">When someone orders, their shirts show up here.</p></section>`;
   } else {
