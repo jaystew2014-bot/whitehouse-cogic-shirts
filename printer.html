@@ -557,7 +557,7 @@ function slips(b) {
   $('slips').innerHTML = os.map(o => `<div class="slip">
     <div class="stop"><div class="sbrand"><img src="wcogic-logo.png" alt="Whitehouse Church of God in Christ"><div class="ssub">Media Ministry<br>Shirt Sale</div></div>
       <div class="sidbox"><div class="slab">Packing slip</div><div class="sid">${esc(o.id)}</div><div class="srd">Ordered ${esc(day(o.time))}</div></div></div>
-    <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this bag<br>Pick up at church</div></div>
+    <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this order<br>${count(o) >= 4 ? 'May need 2 bags: label both' : 'Pick up at church'}</div></div>
     <table><thead><tr><th></th><th class="q">Qty</th><th>Shirt</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
     ${sorted(o.items).map(it => { const u = img(it); return `<tr><td class="pic">${u ? `<img src="${esc(u)}" alt="">` : ''}</td><td class="q">${it.qty}</td><td>${esc(it.design)} ${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`; }).join('')}
     </tbody></table>
@@ -565,15 +565,21 @@ function slips(b) {
     <div class="spack"><div><span></span>Packed</div><div><span></span>Double-checked</div></div>
     <div class="sfoot"><div><b>Thank you for supporting our Media Ministry!</b><i>"Whatever you do, work heartily, as for the Lord." Colossians 3:23</i></div><div class="sink"><img src="ink-thread-logo.png" alt="Ink &amp; Thread Collective"><div>Proudly printed by<br><b>Ink &amp; Thread Collective</b>inkandthreadcollection@gmail.com</div></div></div></div>`).join('');
   document.body.classList.add('slipmode');
-  window.print();
+  printWhenReady($('slips'));
+}
+function printWhenReady(box) {
+  const imgs = [...box.querySelectorAll('img')];
+  Promise.all(imgs.map(i => i.complete && i.naturalWidth ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); })))
+    .then(() => setTimeout(() => window.print(), 150));
 }
 function labels(b) {
   const os = (Array.isArray(b) ? b : ORDERS.filter(o => o.batch === b)).slice().sort((a, c) => a.id.localeCompare(c.id));
-  $('labels').innerHTML = os.map(o => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</div>
+  const one = (o, n, of) => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · <b>Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</b></div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join(' · ')}</div>
-    <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div>`).join('');
+    <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div>`;
+  $('labels').innerHTML = os.map(o => { const of = count(o) >= 4 ? 2 : 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
   document.body.classList.add('labelmode');
-  window.print();
+  printWhenReady($('labels'));
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('slipmode', 'labelmode'));
 
@@ -592,5 +598,6 @@ load().then(() => markSeenSoon());
 timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
+<script>['ink-thread-logo.png','wcogic-logo.png'].forEach(u => { const i = new Image(); i.src = u; });</script>
 </body>
 </html>
