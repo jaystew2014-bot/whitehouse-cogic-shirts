@@ -188,21 +188,32 @@ html.is-closed .closed-page{display:block}
 .closed-page .textbtn{display:block;margin-top:14px;min-height:56px;line-height:56px;border-radius:12px;background:var(--maroon);color:#fff;text-align:center;font-weight:700;font-size:18px;text-decoration:none}
 .closed-page .textbtn:hover{background:var(--maroon-d)}
 .closed-page .verse{text-align:center;font-style:italic;color:var(--soft);margin:22px 0 0}
+html.is-closed .lastcall{display:none!important}
+.lastcall{background:var(--maroon);color:#fff;text-align:center;font-size:14px;line-height:1.35;padding:7px 12px}
+.lastcall b{font-weight:700}
+.lastcall .t{font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <script>
-(function(){var CLOSE=Date.parse('2026-12-28T00:30:00-06:00');
-if(Date.now()>=CLOSE||/[?&]closed=1/.test(location.search))document.documentElement.classList.add('is-closed');})();
+window.SHOP_CLOSE=Date.parse('2026-12-28T19:00:00-06:00');
+(function(){if(Date.now()>=SHOP_CLOSE||/[?&]closed=1/.test(location.search))document.documentElement.classList.add('is-closed');})();
 </script>
 </head>
 <body>
 <div class="closed-page" role="main">
 <header class="top"><div class="cwrap" style="padding:0 18px"><h1>Shirt orders are now closed</h1></div></header>
 <div class="cwrap">
-<p>Thank you for supporting the Whitehouse COGIC Media Ministry! Orders closed Sunday, December 27, 2026.</p>
+<p>Thank you for supporting the Whitehouse COGIC Media Ministry! Orders closed Monday, December 28, 2026 at 7:00 PM.</p>
 <div class="cbox"><h2>Already ordered?</h2><p>Your shirts are on the way. We'll let you know when they're ready to pick up at church.</p></div>
 <div class="cbox"><h2>Missed it?</h2><p>Message Jaylon Stewart right now.</p><a class="textbtn" href="sms:+19039418125">Text Jaylon: 903-941-8125</a></div>
 <p class="verse">"And whatever you do, work heartily, as for the Lord, and not for men."<br>Colossians 3:23</p>
 </div></div>
+<div class="lastcall" role="status"><b>Last call!</b> Orders close tonight at 7:00 PM &middot; <span class="t" id="lcT"></span></div>
+<script>
+(function(){var el=document.getElementById('lcT');function tick(){var ms=SHOP_CLOSE-Date.now();
+if(ms<=0){document.documentElement.classList.add('is-closed');window.scrollTo(0,0);return;}
+var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+el.textContent=(h?h+'h ':'')+m+'m '+(h?'':sec+'s ')+'left';setTimeout(tick,h?30000:1000);}tick();})();
+</script>
 <div class="toast" id="toast" role="status">Added to your order</div>
 
 <header class="top"><div class="wrap">
