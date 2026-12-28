@@ -234,19 +234,22 @@ body.simple #app .stats,body.simple #app .bar{display:none}
   .slip .sink img{height:.62in;width:auto}
   .slip .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
   body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
-  body.labelmode #labels{display:grid!important;grid-template-columns:7.4in;grid-auto-rows:4.85in;gap:.15in 0;justify-content:center}
+  body.labelmode #labels{display:grid!important;grid-template-columns:6.6in;grid-auto-rows:3.3in;gap:.1in 0;justify-content:center}
   .lbl{border:2px dashed #8a8a8a;padding:.12in;break-inside:avoid;overflow:hidden;display:flex}
-  .lbl .lin{flex:1;border:3px double #6E1626;border-radius:14px;padding:.18in .35in .14in;display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .lbl .lchurch{height:.78in;width:auto}
-  .lbl .lsub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E1626;font-weight:700;margin-top:3px}
-  .lbl .ln{font:400 50px/1.05 var(--display);color:#3F1D10;word-break:break-word;margin-top:8px}
-  .lbl .li{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px;font-size:18px;font-weight:700}
+  .lbl .lin{flex:1;border:3px double #6E1626;border-radius:12px;padding:.1in .3in .08in;display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lbl .lchurch{height:.55in;width:auto}
+  .lbl .lsub{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6E1626;font-weight:700;margin-top:3px}
+  .lbl .ln{font:400 38px/1.05 var(--display);color:#3F1D10;word-break:break-word;margin-top:4px}
+  .lbl .li{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:5px;font-size:15px;font-weight:700}
   .lbl .li .bag{background:#6E1626;color:#fff;border-radius:99px;padding:3px 14px}
   .lbl .li .bag.open{background:#fff;color:#6E1626;border:2px solid #6E1626;padding:1px 14px}
-  .lbl .rule{width:62%;height:0;border-top:1.5px solid #c9b8a6;margin:10px auto 8px}
-  .lbl .lx{font-size:17px;line-height:1.4;color:#222}
-  .lbl .ink{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#444;font-style:italic;text-align:left}
-  .lbl .ink img{height:.5in;width:auto}
+  .lbl .rule{width:62%;height:0;border-top:1.5px solid #c9b8a6;margin:6px auto 5px}
+  .lbl .lx{font-size:14px;line-height:1.35;color:#222}
+  .lbl .ink{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10.5px;color:#444;font-style:italic;text-align:left}
+  .lbl .ink img{height:.38in;width:auto}
+  .lbl .fill{display:block;border-bottom:1.5px solid #555;width:4.6in;height:.34in;margin:0 auto}
+  .lbl .fill.sm{width:3.4in;height:.28in}
+  .lbl .cap{font-size:9.5px;color:#777;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
 }
 @media print{
   body{background:#fff;font-size:12px}
@@ -503,7 +506,7 @@ function drawHome() {
         ? `<p class="lead">Slips are printed for ${LAST.length === 1 ? 'that order' : 'those ' + LAST.length + ' orders'}. Print their labels or the slips again here.</p>
            <div class="twob"><button type="button" class="btn-alt" onclick="printSet('slips',ORDERS.filter(o => LAST.includes(o.id)))">Slips again</button><button type="button" class="btn-main" onclick="printSet('labels',ORDERS.filter(o => LAST.includes(o.id)))">Print ${pl(LAST.length, 'label', 'labels')}</button></div>`
         : `<p class="lead">Every order on your list already has a slip. New orders show up here when they need one.</p>`}
-      <p class="again">Need one again? <button type="button" onclick="printSet('slips',ORDERS.filter(o => !o.made))">Reprint all slips</button> · <button type="button" onclick="printSet('labels',ORDERS.filter(o => !o.made))">Reprint all labels</button></p><div class="err"></div></section>`;
+      <p class="again">Need one again? <button type="button" onclick="printSet('slips',ORDERS.filter(o => !o.made))">Reprint all slips</button> · <button type="button" onclick="printSet('labels',ORDERS.filter(o => !o.made))">Reprint all labels</button> · <button type="button" onclick="blankLabels()">Print blank labels</button></p><div class="err"></div></section>`;
     h += `<h2 class="sechead" id="sec-orders"><span class="num">4</span>Orders to make <small>${pl(todo.length, 'order', 'orders')}, oldest first. Tap <b>Completed</b> when one is bagged.</small></h2>`;
     h += todo.map(card).join('');
   }
@@ -583,11 +586,23 @@ function labels(b) {
     <img class="lchurch" src="wcogic-logo.png" alt="Whitehouse Church of God in Christ">
     <div class="lsub">Media Ministry Shirt Sale</div>
     <div class="ln">${esc(o.name)}</div>
-    <div class="li"><span>${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</span><span class="bag${of > 1 ? '' : ' open'}">Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</span></div>
+    <div class="li"><span>${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</span>${count(o) === 1 ? '' : `<span class="bag${of > 1 ? '' : ' open'}">Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</span>`}</div>
     <div class="rule"></div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join('<br>')}</div>
     <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div></div>`;
   $('labels').innerHTML = os.map(o => { const of = count(o) >= 4 ? 2 : 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
+  document.body.classList.add('labelmode');
+  printWhenReady($('labels'));
+}
+function blankLabels() {
+  const one = `<div class="lbl"><div class="lin">
+    <img class="lchurch" src="wcogic-logo.png" alt="Whitehouse Church of God in Christ">
+    <div class="lsub">Media Ministry Shirt Sale</div>
+    <span class="fill" style="margin-top:.12in"></span><span class="cap">Name</span>
+    <div class="li"><span>Order # ________</span><span class="bag open">Bag ___ of ___</span></div>
+    <span class="fill sm"></span><span class="fill sm"></span><span class="cap">Shirts</span>
+    <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div></div>`;
+  $('labels').innerHTML = one.repeat(3);
   document.body.classList.add('labelmode');
   printWhenReady($('labels'));
 }
