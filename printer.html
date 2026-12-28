@@ -233,15 +233,15 @@ body.simple #app .stats,body.simple #app .bar{display:none}
   .slip .sink{display:flex;align-items:center;gap:8px;text-align:right}
   .slip .sink img{height:.62in;width:auto}
   .lbl .ink{display:flex;align-items:center;gap:6px}
-  .lbl .ink img{height:.38in;width:auto}
+  .lbl .ink img{height:.7in;width:auto}
   .slip .ink,.lbl .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
   body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
-  body.labelmode #labels{display:grid!important;grid-template-columns:3.6in 3.6in;grid-auto-rows:1.9in;gap:0;justify-content:center}
-  .lbl{border:1.5px dashed #555;padding:10px 14px;break-inside:avoid;overflow:hidden;display:flex;flex-direction:column}
-  .lbl .ln{font:400 26px/1.05 var(--display);word-break:break-word}
-  .lbl .li{font-size:13px;font-weight:700;margin-top:3px}
-  .lbl .lx{font-size:12px;margin-top:4px;line-height:1.3}
-  .lbl .ink{margin-top:auto}
+  body.labelmode #labels{display:grid!important;grid-template-columns:7.4in;grid-auto-rows:4.85in;gap:.15in 0;justify-content:center}
+  .lbl{border:2px dashed #555;padding:.3in .4in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:column}
+  .lbl .ln{font:400 56px/1.05 var(--display);word-break:break-word}
+  .lbl .li{font-size:24px;font-weight:700;margin-top:10px}
+  .lbl .lx{font-size:20px;margin-top:14px;line-height:1.4}
+  .lbl .ink{margin-top:auto;font-size:15px}
 }
 @media print{
   body{background:#fff;font-size:12px}
@@ -575,7 +575,7 @@ function printWhenReady(box) {
 function labels(b) {
   const os = (Array.isArray(b) ? b : ORDERS.filter(o => o.batch === b)).slice().sort((a, c) => a.id.localeCompare(c.id));
   const one = (o, n, of) => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · <b>Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</b></div>
-    <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join(' · ')}</div>
+    <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join('<br>')}</div>
     <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div>`;
   $('labels').innerHTML = os.map(o => { const of = count(o) >= 4 ? 2 : 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
   document.body.classList.add('labelmode');
