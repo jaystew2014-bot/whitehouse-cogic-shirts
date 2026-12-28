@@ -232,16 +232,21 @@ body.simple #app .stats,body.simple #app .bar{display:none}
   .slip .sfoot i{color:#4b3a30}
   .slip .sink{display:flex;align-items:center;gap:8px;text-align:right}
   .slip .sink img{height:.62in;width:auto}
-  .lbl .ink{display:flex;align-items:center;gap:6px}
-  .lbl .ink img{height:.7in;width:auto}
-  .slip .ink,.lbl .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
+  .slip .ink{margin-top:6px;font-size:10.5px;color:#333;font-style:italic}
   body.labelmode #app,body.labelmode .top,body.labelmode #gate,body.labelmode .toast{display:none!important}
   body.labelmode #labels{display:grid!important;grid-template-columns:7.4in;grid-auto-rows:4.85in;gap:.15in 0;justify-content:center}
-  .lbl{border:2px dashed #555;padding:.3in .4in;break-inside:avoid;overflow:hidden;display:flex;flex-direction:column}
-  .lbl .ln{font:400 56px/1.05 var(--display);word-break:break-word}
-  .lbl .li{font-size:24px;font-weight:700;margin-top:10px}
-  .lbl .lx{font-size:20px;margin-top:14px;line-height:1.4}
-  .lbl .ink{margin-top:auto;font-size:15px}
+  .lbl{border:2px dashed #8a8a8a;padding:.12in;break-inside:avoid;overflow:hidden;display:flex}
+  .lbl .lin{flex:1;border:3px double #6E1626;border-radius:14px;padding:.18in .35in .14in;display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lbl .lchurch{height:.78in;width:auto}
+  .lbl .lsub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E1626;font-weight:700;margin-top:3px}
+  .lbl .ln{font:400 50px/1.05 var(--display);color:#3F1D10;word-break:break-word;margin-top:8px}
+  .lbl .li{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px;font-size:18px;font-weight:700}
+  .lbl .li .bag{background:#6E1626;color:#fff;border-radius:99px;padding:3px 14px}
+  .lbl .li .bag.open{background:#fff;color:#6E1626;border:2px solid #6E1626;padding:1px 14px}
+  .lbl .rule{width:62%;height:0;border-top:1.5px solid #c9b8a6;margin:10px auto 8px}
+  .lbl .lx{font-size:17px;line-height:1.4;color:#222}
+  .lbl .ink{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#444;font-style:italic;text-align:left}
+  .lbl .ink img{height:.5in;width:auto}
 }
 @media print{
   body{background:#fff;font-size:12px}
@@ -574,9 +579,14 @@ function printWhenReady(box) {
 }
 function labels(b) {
   const os = (Array.isArray(b) ? b : ORDERS.filter(o => o.batch === b)).slice().sort((a, c) => a.id.localeCompare(c.id));
-  const one = (o, n, of) => `<div class="lbl"><div class="ln">${esc(o.name)}</div><div class="li">${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} · <b>Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</b></div>
+  const one = (o, n, of) => `<div class="lbl"><div class="lin">
+    <img class="lchurch" src="wcogic-logo.png" alt="Whitehouse Church of God in Christ">
+    <div class="lsub">Media Ministry Shirt Sale</div>
+    <div class="ln">${esc(o.name)}</div>
+    <div class="li"><span>${esc(o.id)} · ${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'}</span><span class="bag${of > 1 ? '' : ' open'}">Bag ${of > 1 ? n + ' of ' + of : '___ of ___'}</span></div>
+    <div class="rule"></div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join('<br>')}</div>
-    <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div>`;
+    <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div></div>`;
   $('labels').innerHTML = os.map(o => { const of = count(o) >= 4 ? 2 : 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
   document.body.classList.add('labelmode');
   printWhenReady($('labels'));
