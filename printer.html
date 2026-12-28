@@ -565,7 +565,7 @@ function slips(b) {
   $('slips').innerHTML = os.map(o => `<div class="slip">
     <div class="stop"><div class="sbrand"><img src="wcogic-logo.png" alt="Whitehouse Church of God in Christ"><div class="ssub">Media Ministry<br>Shirt Sale</div></div>
       <div class="sidbox"><div class="slab">Packing slip</div><div class="sid">${esc(o.id)}</div><div class="srd">Ordered ${esc(day(o.time))}</div></div></div>
-    <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this order<br>${count(o) >= 4 ? 'May need 2 bags: label both' : 'Pick up at church'}</div></div>
+    <div class="sfor"><div class="sname">${esc(o.name)}</div><div class="smeta">${count(o)} ${count(o) === 1 ? 'shirt' : 'shirts'} in this order<br>Pick up at church</div></div>
     <table><thead><tr><th></th><th class="q">Qty</th><th>Shirt</th><th>Color</th><th>Size</th><th></th></tr></thead><tbody>
     ${sorted(o.items).map(it => { const u = img(it); return `<tr><td class="pic">${u ? `<img src="${esc(u)}" alt="">` : ''}</td><td class="q">${it.qty}</td><td>${esc(it.design)} ${esc(it.item)}</td><td>${esc(it.color)}</td><td>${esc(sizeName(it.size))}</td><td class="ck"><span></span></td></tr>`; }).join('')}
     </tbody></table>
@@ -590,7 +590,7 @@ function labels(b) {
     <div class="rule"></div>
     <div class="lx">${o.items.slice().sort((a, c) => sizeRank(a.size) - sizeRank(c.size)).map(it => `${it.qty} ${esc(it.design)} ${esc(it.item)} ${esc(it.color)} ${esc(sizeName(it.size))}`).join('<br>')}</div>
     <div class="ink"><img src="ink-thread-logo.png" alt=""><span>Proudly printed by Ink &amp; Thread Collective<br>inkandthreadcollection@gmail.com</span></div></div></div>`;
-  $('labels').innerHTML = os.map(o => { const of = count(o) >= 4 ? 2 : 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
+  $('labels').innerHTML = os.map(o => { const of = 1; let h = ''; for (let n = 1; n <= of; n++) h += one(o, n, of); return h; }).join('');
   document.body.classList.add('labelmode');
   printWhenReady($('labels'));
 }
